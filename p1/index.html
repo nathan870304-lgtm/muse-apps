@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>P1 選股學習整理 — Peter Lu (@p1trader)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface2:#e6ebef; --ink:#14202b; --muted:#5b6b78;
+  --line:#d3dce3; --accent:#0e7c6b; --accent-ink:#ffffff; --amber:#b45309; --amber-bg:#fef3c7;
+  --red:#b42318; --red-bg:#fee4e2; --green-bg:#d1fae5; --navy:#102a43; --gold:#c98a1b;
+  --shadow:0 10px 30px rgba(16,42,67,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1218;--surface:#13202b;--surface2:#1a2c3a;--ink:#e8eff4;--muted:#9db0bf;--line:#2a3f50;
+  --accent:#2dd4bf;--accent-ink:#06231f;--amber:#fbbf24;--amber-bg:#3a2c08;--red:#fda29b;--red-bg:#3d1712;
+  --green-bg:#0b3529;--navy:#dbeafe;--gold:#f0b84a;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.75;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit;min-height:44px;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+.hero{background:var(--navy);color:#eaf2f8;margin:0 calc(50% - 50vw);padding:44px max(20px,calc(50vw - 520px)) 36px}
+@media(prefers-color-scheme:dark){.hero{background:#07141f}}
+.hero .tag{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.08em;color:#7dd3c8;text-transform:uppercase}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(32px,6vw,54px);line-height:1.2;margin:10px 0 14px;font-weight:900}
+.hero p{max-width:760px;font-size:17px;color:#c7d6e2;margin:0 0 20px}
+.hero strong{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:30px;line-height:1;font-family:"IBM Plex Mono",monospace;color:#fff}
+.stat span{font-size:13px;color:#a9bfd1}
+nav.toc{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 10px;display:flex;gap:8px;flex-wrap:wrap}
+nav.toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+nav.toc a:hover{border-color:var(--accent)}
+@media(max-width:640px){nav.toc{position:static}section{scroll-margin-top:16px}}
+section{margin-top:44px;scroll-margin-top:76px}
+h2{font-family:"Noto Serif TC",serif;font-size:clamp(24px,4vw,34px);line-height:1.3;margin:0 0 8px}
+h2 .no{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--accent);display:block;letter-spacing:.1em}
+.lede{color:var(--muted);max-width:820px;margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+h3{margin:0 0 8px;font-size:18px;line-height:1.4}
+p{margin:0 0 12px}
+.small{font-size:13.5px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",monospace}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;vertical-align:middle}
+.b-ok{background:var(--green-bg);color:var(--accent)}
+.b-warn{background:var(--amber-bg);color:var(--amber)}
+.b-bad{background:var(--red-bg);color:var(--red)}
+.b-info{background:var(--surface2);color:var(--muted)}
+.callout{border-radius:16px;padding:18px 20px;margin:16px 0}
+.callout.warn{background:var(--amber-bg)}
+.callout.key{background:var(--green-bg)}
+.callout.danger{background:var(--red-bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 14px}
+@media(max-width:640px){.tablewrap{overflow-x:visible}table,thead,tbody,tr,th,td{display:block}thead{display:none}
+ tr{padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}
+ td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:700}}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+@media(max-width:820px){.flow{grid-template-columns:1fr}}
+.layer{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
+.layer b.num{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:13px}
+.layer h3{font-size:16px}
+.layer p{font-size:13.5px;color:var(--muted);margin:0}
+.arrow{align-self:center;text-align:center;color:var(--muted);font-weight:900}
+ul.tight{margin:6px 0 12px;padding-left:20px}
+ul.tight li{margin:4px 0}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{padding:11px 14px 11px 44px;position:relative;border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist li::before{content:"▢";position:absolute;left:14px;top:9px;font-size:18px;color:var(--accent)}
+.quote{font-family:"Noto Serif TC",serif;font-size:clamp(20px,3.4vw,28px);line-height:1.55;font-weight:700}
+.bar-row{display:grid;grid-template-columns:110px 1fr 86px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.bar-track{height:18px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px}
+.bar-fill.gold{background:var(--gold)}
+/* scorecard */
+.lens{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface)}
+.lens h3{margin-bottom:2px}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;font-weight:900;font-size:17px;padding:8px 0}
+.seg button[aria-pressed="true"].yes{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg button[aria-pressed="true"].no{background:var(--red);color:#fff;border-color:var(--red)}
+.seg button[aria-pressed="true"].maybe{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.verdict{margin-top:16px;border-radius:16px;padding:20px;background:var(--surface2);font-size:17px}
+.verdict b{font-size:21px}
+input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;min-height:48px}
+.btn{border:0;border-radius:12px;padding:10px 18px;background:var(--accent);color:var(--accent-ink);font-weight:900}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.sim-out{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:640px){.sim-out{grid-template-columns:1fr}}
+.sim-out .card{text-align:center}
+.sim-out b{font-size:28px;font-family:"IBM Plex Mono",monospace;display:block}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.sources{font-size:14px}
+.sources li{margin:8px 0;word-break:break-word}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.timeline{border-left:3px solid var(--line);margin-left:8px;padding-left:22px}
+.timeline .ev{position:relative;padding:0 0 22px}
+.timeline .ev::before{content:"";position:absolute;left:-30px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--accent)}
+.timeline .when{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="tag">Peter Lu · @p1trader · Neurowatt AI · P1 / P1GPT / P1Quant</div>
+  <h1>P1 選股學習整理</h1>
+  <p>把他在網路上的論文、產品頁與社群貼文翻完後，真正能學的不是一張祕密指標清單，而是一套判斷習慣：<strong>基本面、技術面、新聞情緒、產業板塊四個面向對齊時才承擔風險；衝突時縮手、留現金；趨勢轉變時紀律出場。</strong>這頁把可驗證的事實、他自己的宣稱、以及你能親手練習的版本分開標清楚。</p>
+  <div class="stats">
+    <div class="stat"><b>4</b><span>個分析面向（ISA）要對齊</span></div>
+    <div class="stat"><b>5</b><span>層多 agent 決策流程</span></div>
+    <div class="stat"><b>3 檔</b><span>回測股票 · 8 個月 · 無交易成本</span></div>
+    <div class="stat"><b>0</b><span>個公開的固定買賣門檻 / 權重公式 / 程式碼</span></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="本頁目錄">
+  <a href="#who">他是誰</a><a href="#core">核心哲學</a><a href="#system">系統架構</a>
+  <a href="#indicators">指標真相</a><a href="#case">AAPL 案例</a><a href="#backtest">回測</a>
+  <a href="#posts">實戰貼文</a><a href="#practice">你的練習版</a><a href="#leverage">槓桿警告</a><a href="#sources">來源</a>
+</nav>
+
+<section id="who">
+  <h2><span class="no">01 · WHO</span>先分清楚：哪些是真的，哪些是他說的</h2>
+  <p class="lede">Chen-Che (Peter) Lu 是 Neurowatt AI 創辦人兼 CEO（新加坡總部、台灣登記為台灣智能研發有限公司），P1GPT 論文第一作者。學他的方法之前，先學會分辨證據等級——這本身就是選股能力的一部分。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>✓ 已獨立驗證</h3>
+      <ul class="tight">
+        <li><strong>2025 Nasdaq Milestone Makers（亞洲 cohort）入選</strong>，2025-07-09 品牌登上紐約 Nasdaq MarketSite Tower。這是新創計畫入選，<em>不是上市、不是績效背書</em>。</li>
+        <li><strong>兩篇 arXiv 預印本存在</strong>：P1GPT（arXiv:2510.23032，2025-10-27）與 DEoT（arXiv:2504.07872，2025-04-10）。注意：預印本 ≠ 同儕審查通過。</li>
+        <li>Neurowatt 產品頁（NeuroPlus GPU 雲、NeuroBrick、P1-GPT / P1Agent / P1Quant）與公司發布的 PR Newswire 新聞稿存在——多數「新聞報導」其實是同一份新聞稿的轉載。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚠ 自我宣稱，未能驗證</h3>
+      <ul class="tight">
+        <li><strong>「前 Binance 交易冠軍 2021–23」</strong>（Threads 自介）：找不到 Binance 官方排行榜或第三方紀錄。</li>
+        <li><strong>「NVIDIA Inception / Certified NVIDIA Professional」</strong>：找不到 NVIDIA 目錄或證書來源；他有出席 GTC 2025、公司用 H100/H200/B200，但出席 ≠ 該認證。</li>
+        <li><strong>「80% 用戶決策更快」</strong>：公司宣稱，無樣本數、問卷或基準。</li>
+        <li><strong>截圖戰績</strong>：一週 +247.97%、一個月 +1,196.8%（做空 CAR 賣權，約 30 萬 → 300 萬美元）——自貼截圖、未經審計，沒秀虧損與其他帳戶。</li>
+        <li>「全 AI 對沖基金」「P1 即將上 OKX / Binance / Interactive Brokers」：路線圖說法，未驗證已上線。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn"><strong>學習心態：</strong>他的社群同時混著認真的多 agent 框架、未經審計的極端截圖、與說明會／社群推廣。倖存者偏差、挑選呈現、槓桿與選擇權風險是核心風險。方法可以學，截圖不能當戰績。</div>
+</section>
+
+<section id="core">
+  <h2><span class="no">02 · CORE PHILOSOPHY</span>核心哲學：對齊才進場</h2>
+  <div class="card">
+    <p class="quote">「系統只在多模態訊號對齊時承擔風險，訊號衝突時就縮減。」<span class="small">— P1GPT 論文 §6.3「contextual exposure（情境式曝險）」，這是整篇論文最接近哲學的一句話。</span></p>
+    <p>他的口號（Threads，2026-04-18）：<strong>Trend is king（趨勢為王）· Risk management always first（風控永遠第一）· Continuous learning and optimization（持續學習優化）</strong>。</p>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>逆向，但不是無腦反著做</h3><p>論文裡的行為是<strong>極端時逆勢、確認後順勢</strong>：2025 年 3 月下跌中避免太早進場，7–8 月動能穩定後才重新進場；TSLA 下跌時短持有、早出場，情緒與技術反轉後才拉長持有。</p><p class="small">你的翻譯：只在優質股票「跌勢停止惡化」後買恐慌，不在第一根大跌就接刀；估值過熱時即使還在漲也賣貪婪。</p></div>
+    <div class="card"><h3>依週期換打法</h3><p>長線策略優先基本面、勝過短期情緒；系統會依市場狀態動態調整任務分配。貼文實例：2025-09 先抱現金等機會；2026-08 賣 SOXL、買 QQQ 賣權避險；2026-12 從擁擠的 AI／半導體輪動出去。</p><p class="small">現金也是一種部位。衝突 = 減碼加現金；對齊 = 才部署。</p></div>
+    <div class="card"><h3>「下三步」看下一個主題</h3><p>2026-12-03 貼文：等大家發現「AI 泡沫沒那麼快結束」已經太晚，P1 看的是<strong>光通訊、生技、量子防禦</strong>。留言引用的例子：LAES（量子安全）、COHR（光通訊）、SMMT（生技）。</p><p class="small">這是主題輪動宣稱，不是論文結果；貼文沒給進場價、部位或出場規則。學的是提問方式：「共識之後的下一個瓶頸是什麼？」——但買之前要訂單、資本支出、供給吃緊、財報等硬證據。</p></div>
+  </div>
+
+  <h3 style="margin-top:28px">四種市場狀態，你的對應打法（重構版，非他的數字）</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀態</th><th>長相</th><th>打法</th></tr></thead>
+    <tbody>
+      <tr><td data-l="狀態"><strong>Risk-on 上升趨勢</strong></td><td data-l="長相">股價在上升的 20／50 日均線之上、RSI 約 50–70、板塊廣度改善、新聞轉好</td><td data-l="打法">允許完整部位、順勢進場</td></tr>
+      <tr><td data-l="狀態"><strong>震盪／轉折</strong></td><td data-l="長相">面向互相衝突（基本面強、技術弱＋政策利空）</td><td data-l="打法">減碼、拉高現金、不開新大倉、收緊出場</td></tr>
+      <tr><td data-l="狀態"><strong>恐慌超賣</strong></td><td data-l="長相">RSI 約 30–37、股價靠近前期支撐、估值不再過熱、政策／新聞轉向</td><td data-l="打法">只考慮分批重新進場</td></tr>
+      <tr><td data-l="狀態"><strong>狂熱過熱</strong></td><td data-l="長相">本益比遠高於歷史、共識擁擠、股價拋物線、RSI &gt; 75</td><td data-l="打法">停利、不加碼；避險只給懂選擇權的人</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="system">
+  <h2><span class="no">03 · THE SYSTEM</span>P1GPT 五層架構：把「看股票」拆成流水線</h2>
+  <p class="lede">論文的貢獻是推理架構，不是交易規則書。理解這條流水線，你就能用人工方式複製它的思考順序。</p>
+  <div class="flow">
+    <div class="layer"><b class="num">LAYER 1</b><h3>輸入 Input</h3><p>解析問題與多模態資料：實體萃取、時間對齊、去重、語言正規化。</p></div>
+    <div class="layer"><b class="num">LAYER 2</b><h3>規劃 Planning</h3><p>拆解任務、指派 agent、對應相依關係，新資料進來即時調整。</p></div>
+    <div class="layer"><b class="num">LAYER 3</b><h3>分析 Analysis</h3><p>四個專家 agent 平行／依序工作（見下）。</p></div>
+    <div class="layer"><b class="num">LAYER 4</b><h3>整合 Integration</h3><p>標準化報告 → 動態權重／信心分數 → 衝突時重新分析或外部搜尋查證。</p></div>
+    <div class="layer"><b class="num">LAYER 5</b><h3>決策 Decision</h3><p>Buy / Sell / Hold ＋ 書面理由；趨勢 agent 影響部位大小；人工儀表板或 API 執行。</p></div>
+  </div>
+
+  <h3 style="margin-top:28px">四個專家 agent（ISA）＋支援 agent</h3>
+  <div class="grid4">
+    <div class="card"><span class="badge b-info">FUNDAMENTAL</span><h3 style="margin-top:8px">基本面</h3><p class="small">財報、資產負債表、估值比率、分析師預期；判斷長期健康。資料：Yahoo Finance、Finnhub、EDGAR 財報與內部人交易。</p></div>
+    <div class="card"><span class="badge b-info">TECHNICAL</span><h3 style="margin-top:8px">技術面</h3><p class="small">價量、MACD、RSI、移動平均；短到中期訊號。</p></div>
+    <div class="card"><span class="badge b-info">SEMICONDUCTOR</span><h3 style="margin-top:8px">半導體／產業</h3><p class="small">半導體與供應鏈新聞、趨勢、創新訊號；板塊專屬的風險與機會。</p></div>
+    <div class="card"><span class="badge b-info">NEWS</span><h3 style="margin-top:8px">新聞／情緒</h3><p class="small">Bloomberg、Reuters、Yahoo Finance 新聞與總經報告；X、Reddit（r/StockMarket、r/wallstreetbets）社群情緒與互動。</p></div>
+  </div>
+  <p class="small" style="margin-top:12px">支援 agent：Controller（中央協調）、外部搜尋（如 Perplexity 即時查證）、營收預測（統計模型）、投資建議彙整、市場趨勢分析（指數、量、動能、總經、板塊輪動）。</p>
+
+  <div class="grid2">
+    <div class="card"><h3>怎麼加權？</h3><p>每個 agent 交一份<strong>標準化報告</strong>（發現、證據、信心、理由）。整合層依情境與各 agent 近期表現給<strong>動態權重／信心分數</strong>；衝突就觸發外部搜尋或深入分析；規則邏輯強制優先序（長線：基本面 &gt; 短期情緒）。</p></div>
+    <div class="card"><h3>沒公開的部分 <span class="badge b-bad">關鍵</span></h3><p>沒有權重公式、沒有門檻值、沒有程式碼／模型／提示詞。甚至論文自相矛盾：架構章節說有信心分數，回測章節（§5.2）說「沒有數字信心分數，靠文字理由透明化」。所以你的版本必須自己寫下明確門檻，再用紙上交易驗證。</p></div>
+  </div>
+
+  <div class="callout key"><strong>DEoT 給人的習慣（另一篇論文，Lu 不是作者）：</strong>先<strong>廣度</strong>——列出所有可能相關的面向（需求、供應鏈、政策／關稅、競爭、估值、情緒、利率、地緣）；再<strong>深度</strong>——只鑽研真正決定論點的 1–2 個面向並找證據。把模糊問題「MU 好不好？」改寫成結構化問題：「在 HBM 吃緊、MU 遠期本益比、SOXX 趨勢下，該買／抱／賣？失效條件是什麼？」再回答。</div>
+</section>
+
+<section id="indicators">
+  <h2><span class="no">04 · INDICATORS</span>指標真相：論文寫的 vs 論文沒寫的</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>✓ 論文明確寫到的</h3>
+      <ul class="tight">
+        <li><strong>技術：</strong>MACD、RSI、SMA／移動平均（含 10 日 vs 20 日 SMA、AAPL 案例的 20 日均線）、成交量；KDJ 出現在對照組策略（KDJ+RSI）</li>
+        <li><strong>基本面：</strong>Trailing P/E、負債權益比、營業利益率、自由現金流、營收／盈餘預測</li>
+        <li><strong>其他：</strong>新聞＋社群情緒、產業／供應鏈訊號</li>
+      </ul>
+      <p class="small">注意：MACD 交叉、KDJ+RSI、SMA 交叉、ZMR 均值回歸是回測的<strong>對照組</strong>，不是 P1GPT 自己的固定門檻。</p>
+    </div>
+    <div class="card">
+      <h3>✗ 論文裡沒有的</h3>
+      <ul class="tight">
+        <li><strong>VIX、GEX（Gamma 曝險）、資金輪動指標、選擇權部位／Put-Call 比</strong>——全文查核過，都不在 P1GPT 裡。不要把這些當「他的指標」學。</li>
+        <li>ATR 只在一篇貼文出現（TSLA 多單「$352，近 1 ATR」）；Fibonacci、布林通道、恐懼貪婪指數也都沒有。</li>
+        <li>實務上他重度使用選擇權（QQQ 賣權、BMNR、LDI LEAPs、CAR 做空賣權）與板塊輪動，但沒有公開 VIX／GEX 規則。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn"><strong>最重要的一課：</strong>AAPL 案例中 RSI &lt; 35 第一次是賣出理由，RSI ~37 第二次是買入理由。同一個指標、相反決策——因為其他面向變了。論文從沒說「RSI 37 就買」；那是案例觀察，不是規則。單看一個指標交易，正是這套方法要避免的事。</div>
+</section>
+
+<section id="case">
+  <h2><span class="no">05 · CASE STUDY</span>唯一詳細案例：AAPL 2025 年 3–4 月</h2>
+  <p class="lede">這是論文裡最能看出「融合判斷」的例子。同一檔股票、一個月內先賣後買，理由全寫在四個面向的變化上。</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="badge b-bad">2025-03-24 · SELL 逢強減碼</span>
+      <ul class="tight" style="margin-top:12px">
+        <li><strong>技術：</strong>支撐 ~$220 偏弱、RSI &lt; 35、股價遠低於 20 日均線</li>
+        <li><strong>基本面：</strong>Trailing P/E 37.6 偏高、負債權益比 154.5 槓桿高</li>
+        <li><strong>新聞：</strong>地緣不確定、供應鏈遷移成本、AI 估值泡沫疑慮、關稅緊張</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="badge b-ok">2025-04-10 · BUY 逢低累積</span>
+      <ul class="tight" style="margin-top:12px">
+        <li><strong>技術：</strong>$183–185 支撐區企穩、RSI ~37 近超賣</li>
+        <li><strong>基本面：</strong>營業利益率 29.9%、自由現金流 $94.9B，估值有韌性</li>
+        <li><strong>新聞：</strong>中國工信部長會見 Tim Cook、關稅緩和預期、情緒改善；看反彈至 $210 阻力</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small" style="margin-top:12px">論文的教訓：反轉來自<strong>新的總經／技術證據</strong>，不是固定指標——「動態重新評估多模態輸入，而非跟隨靜態動能訊號」。也要誠實看：賣點在 4 月低點之前、買點在低點附近是事後視角；論文沒給這兩次呼叫的實際成交價與損益。</p>
+</section>
+
+<section id="backtest">
+  <h2><span class="no">06 · BACKTEST</span>回測成績：漂亮，但只有 3 檔、8 個月</h2>
+  <p class="lede">2025-02-01 至 2025-09-30，每天問一次「今天該買、賣、還是持有？」買在當天收盤、賣出清倉。以下皆為<strong>論文宣稱</strong>。</p>
+  <div class="card">
+    <div class="bar-row"><span class="mono">GOOGL</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="mono">+31.64%</span></div>
+    <div class="bar-row"><span class="mono">TSLA</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="mono">+22.79%</span></div>
+    <div class="bar-row"><span class="mono">AAPL</span><div class="bar-track"><div class="bar-fill" style="width:51%"></div></div><span class="mono">+16.16%</span></div>
+    <div class="bar-row"><span class="mono">買入持有</span><div class="bar-track"><div class="bar-fill gold" style="width:19%"></div></div><span class="mono">2.7–6.1%</span></div>
+    <p class="small">累積報酬；同期買入持有：AAPL 2.66%、GOOGL 4.19%、TSLA 6.10%。Sharpe：AAPL 3.38、GOOGL 2.71、TSLA 2.31；最大回撤：2.02%、7.08%、6.50%。公平地說：SMA 策略在 GOOGL 的 Sharpe（2.90）還高於 P1GPT（2.71），KDJ+RSI 在 GOOGL 的回撤（1.28%）也更低。</p>
+  </div>
+  <div class="callout danger"><strong>限制（論文自己寫的）：</strong>只測 AAPL／GOOGL／TSLA 三檔、只有一個關稅驅動的市場窗口、<strong>無交易成本、無滑價、無槓桿、每次只持一檔</strong>、無樣本外或實盤紙上交易結果；「agent 輸出到行動的因果追蹤」列為未來工作。作者全是 Neurowatt 員工，無獨立複現。這是預印本回測，不是實盤績效。</div>
+  <p>行為模式值得學：AAPL 局部回撤後很快重新進場、避開延伸下跌；GOOGL 年中復甦時逐步累積、近短線高點停利；TSLA 早期謹慎短持有、年中反轉後拉長持有。</p>
+</section>
+
+<section id="posts">
+  <h2><span class="no">07 · IN PRACTICE</span>Threads 實戰貼文（自述、索引層級，未逐篇即時驗證）</h2>
+  <div class="timeline">
+    <div class="ev"><div class="when">2025-09</div><h3>現金等待 → Q4 建倉</h3><p>TSLA 多單 $352「近 1 ATR」、BMNR 10 月到期選擇權、LDI LEAPs $4、持有 BABA／9988；宣稱單日約 +30%。此前立場是抱現金，計畫 Q4 建大倉「預估 100–200%」——那是預測，不是結果。</p></div>
+    <div class="ev"><div class="when">2026-04</div><h3>極端截圖：CAR 做空賣權</h3><p>做空 CAR 4/24 $600 賣權、權利金 $215，宣稱 2 天 363%–1,196%、一個月約 30 萬 → 300 萬美元。這是高度集中、槓桿化的選擇權交易，不是分散選股的成果；同樣的部位反向時可以造成巨額虧損。</p></div>
+    <div class="ev"><div class="when">2026-08-17</div><h3>賣 SOXL、買 QQQ 賣權避險</h3><p>賣出 100,000 股 SOXL @ $152（成交 $152.20），下一步買 QQQ 9/30 到期 $700 賣權。注意：連他都<strong>出場</strong> 3 倍半導體 ETF，而不是抱著穿越週期轉變。</p></div>
+    <div class="ev"><div class="when">2026-08-20</div><h3>加密總經鏈</h3><p>做多債券 → 美元走弱 → 黃金＋BTC；部位含 ETHA 與 PURR（1,000,000 股 @ $8.023，賣出停損 7.01）——少數寫出明確停損價的例子。</p></div>
+    <div class="ev"><div class="when">2026-12-03 / 12-07</div><h3>「下三步」與 strike 表</h3><p>光通訊／生技／量子防禦；12/07 貼出 11/30–12/04 的表格（PANW、HACK、BWET、BB、COHR、SMMT、LAES、ARQQ、BTQ、LSCC、MP、GOLD），宣稱台股與 SOXX 跌 5% 那週平均 +7.35%。未經驗證，且貼文導向說明會推廣。</p></div>
+  </div>
+  <p class="small">查無他對 SMCI、MRVL、BE、NBIS 個別有日期、有價格的明確呼叫，也沒有具名的「DRAM 論點」；不要把這些代號當他的推薦。</p>
+</section>
+
+<section id="practice">
+  <h2><span class="no">08 · YOUR TURN</span>你的練習版：不用他的 AI，也能跑這套思考</h2>
+  <p class="lede">以下門檻是學習用的重構，不是 Lu 公布的數字（他沒公布）。重點是把規則寫下來、紙上交易驗證，再談真錢。</p>
+
+  <h3>四面向評分卡（互動）</h3>
+  <div class="card">
+    <label for="ticker" style="font-weight:700;display:block;margin-bottom:8px">先寫下你要評估的股票與失效條件</label>
+    <input type="text" id="ticker" placeholder="例：AVGO — 跌破前低支撐且基本面下修就認錯">
+    <div class="grid2" style="margin-top:16px" id="lenses"></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <p class="small" style="margin-top:10px">規則（你事前訂好）：4 個 ✓ = 完整部位；3 個 ✓ = 半倉；≤2 個 ✓ = 不開新倉／抱現金。「？」代表證據不足——先去查，不要用猜的補齊。</p>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>每日清單（15–20 分鐘）</h3>
+      <ul class="checklist">
+        <li><strong>先看市場：</strong>SPY／QQQ／SOXX 在 20／50 日均線上下？波動與廣度？今天有 CPI、FOMC 或持股財報嗎？</li>
+        <li><strong>觀察名單（最多 8–12 檔）：</strong>昨夜至今的新聞／財報／內部人申報，每檔一行。</li>
+        <li><strong>技術：</strong>股價 vs 20／50 日均線、RSI（記錄，不單獨交易）、量 vs 均量、最近支撐／阻力、距高點多遠。</li>
+        <li><strong>基本面（每週更新）：</strong>營收／盈餘趨勢、營業利益率、自由現金流、負債權益比、本益比 vs 自身歷史與同業。</li>
+        <li><strong>新聞／情緒：</strong>2–3 個可靠來源＋公司公告；分清事實（下修指引、訂單、關稅）與意見（分析師喊價、社群熱度）。情緒極端是逆向警訊，不是買訊。</li>
+        <li><strong>板塊：</strong>該板塊（如 SOXX 代表的半導體）在上升還是下降趨勢？好股票在壞板塊裡更難做。</li>
+        <li><strong>決策與風控：</strong>買／賣／抱／現金，價格、部位、失效條件、出場全在按下前寫好；檢查所有失效同時發生時總虧損。</li>
+        <li><strong>日誌一行：</strong>做了什麼、為什麼、什麼會證明我錯。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>每週清單（45–60 分鐘）</h3>
+      <ul class="checklist">
+        <li>用評分卡重評所有持股；財報後重打基本面分。</li>
+        <li>板塊輪動掃描：本週誰領漲／領跌、為什麼？下一個主題是什麼、什麼證據能確認？</li>
+        <li>檢討已平倉交易：有照書面計畫嗎？虧損交易有什麼共通點？</li>
+        <li>檢查避險與現金水位：部位大小符合你實際所處的市場狀態嗎？</li>
+        <li>更新名單：移除論點已破的；最多新增 1–2 檔且附書面論點。</li>
+        <li>新規則先紙上回測 4–8 週，記錄成本與滑價，再考慮真錢。</li>
+      </ul>
+      <h3 style="margin-top:20px">七個核心原則</h3>
+      <ol style="margin:6px 0;padding-left:22px">
+        <li>對齊才行動，一個綠燈不是交易</li>
+        <li>趨勢為王，恐慌只在企穩後買</li>
+        <li>先定失效與最大虧損，再談報酬</li>
+        <li>依狀態切換，現金也是部位</li>
+        <li>看下三步，但要硬證據</li>
+        <li>寫下理由，寫不出來就不交易</li>
+        <li>先廣度、後深度（DEoT 習慣）</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">五個練習（先紙上交易）</h3>
+  <div class="grid3">
+    <div class="card"><h3>1. 重做 AAPL 案例</h3><p class="small">只用 2025-03-24 與 04-10 當時可得的資料，寫四面向報告與你的決策，再對照論文，記錄分歧原因。</p></div>
+    <div class="card"><h3>2. 評分卡操練 4 週</h3><p class="small">選 3 檔股票＋QQQ＋SOXX，每天打分；只在 ≥3 個 ✓ 對齊時紙上交易，追蹤勝率與回撤。</p></div>
+    <div class="card"><h3>3. 市場狀態日誌</h3><p class="small">每週五標記 Risk-on／震盪／恐慌／狂熱並附證據，一個月後檢查標對了沒。</p></div>
+    <div class="card"><h3>4. 下一主題論證</h3><p class="small">挑一個「下一步」主題，找 3 個硬證據（訂單、資本支出、供給、財報）與 3 個風險，寫一頁含失效條件的論點。</p></div>
+    <div class="card"><h3>5. 槓桿數學操練</h3><p class="small">用下方試算器親手算一次 2 倍 ETF 的耗損，再決定要不要碰它。</p></div>
+    <div class="card"><h3>常見錯誤</h3><p class="small">把截圖報酬當可複製；單指標交易；只買主題不查估值／現金流／負債／趨勢；用槓桿 ETF 或做空選擇權「追回」小帳戶；把計畫入選、演講舞台、預印本當交易實力證明；沒有失效條件；被日內噪音牽著過度交易；把社群情緒當研究。</p></div>
+  </div>
+</section>
+
+<section id="leverage">
+  <h2><span class="no">09 · LEVERAGE WARNING</span>2 倍個股 ETF：每日重置的耗損陷阱</h2>
+  <p class="lede">AVL（2× AVGO）、MUU（2× MU）、SNXX（2× SNDK）、NVDL（2× NVDA）追求的是<strong>單日</strong>兩倍，每天重置。震盪盤裡，即使原股回到原價，ETF 也會虧。這是產品事實，不是 Lu 的持股（查無他持有這些的證據）。</p>
+
+  <div class="card">
+    <h3>親手算：原股 +10%、−10%、+10%、−10%</h3>
+    <p class="small">四天後原股約回到 98（−2% 左右）。2 倍 ETF 每天漲跌翻倍，結果如何？</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="simRun">跑一次試算</button>
+      <button class="btn ghost" id="simChop">換成劇烈震盪 +20%／−17%</button>
+      <button class="btn ghost" id="simTrend">換成順勢連漲 +5% × 4 天</button>
+    </div>
+    <div class="sim-out" id="simOut" aria-live="polite"></div>
+    <p class="small" id="simNote"></p>
+  </div>
+
+  <div class="tablewrap" style="margin-top:16px"><table>
+    <thead><tr><th>2026 年 12 月實例（約 3 個月，ETFIQ 資料至 12/09）</th><th>原股</th><th>2 倍 ETF</th></tr></thead>
+    <tbody>
+      <tr><td data-l="標的">MU → MUU</td><td data-l="原股" class="mono">−28.1%</td><td data-l="2 倍 ETF" class="mono"><strong>−60.9%</strong></td></tr>
+      <tr><td data-l="標的">SNDK → SNXX</td><td data-l="原股" class="mono">−57.6%</td><td data-l="2 倍 ETF" class="mono"><strong>−87.6%</strong></td></tr>
+      <tr><td data-l="標的">NVDA → NVDL</td><td data-l="原股" class="mono">−40.5%</td><td data-l="2 倍 ETF" class="mono"><strong>−70.2%</strong></td></tr>
+    </tbody></table></div>
+  <p class="small" style="margin-top:10px">同期個股中位波動率 73%，遠高於指數標的的 24%；另一份 2026 年 12 月衰減表顯示 MUU 六個月幾何耗損 −42.7%。實務規則：2×／3× 個股 ETF 只當日內／極短線工具，永遠不是買入持有的替代品；部位要小到能承受數週 −50% 以上回撤；交易前讀公開說明書的「每日目標」警告。選擇權同理：做空賣權、長買賣權、LEAPs 都可能虧掉全部權利金甚至更多，不是新手選股工具。</p>
+  <div class="callout warn"><strong>辨認推廣模式：</strong>大截圖 → 口號（趨勢為王／風控第一）→ 說明會／社群／產品連結。方法內容常在免費貼文裡，「證據」卻是截圖不是審計。你只看得到贏家（LAES／COHR／SMMT、CAR 賣權、SOXL 出場），看不到完整交易紀錄與爆倉帳戶。對任何績效宣稱，要求：審計報表、完整交易紀錄、基準、回撤、期間。</div>
+</section>
+
+<section id="open">
+  <h2><span class="no">10 · OPEN QUESTIONS</span>查不到／未解問題（誠實標記）</h2>
+  <div class="card"><ul class="tight">
+    <li>Binance 交易冠軍 2021–23、NVIDIA Inception／認證：無官方來源。</li>
+    <li>P1／P1Quant／P1Agent 是否已上 OKX／Binance／Interactive Brokers、定價、真實用戶報酬（「80% 更快」以外）：未知。</li>
+    <li>他的 YouTube 頻道、完整說明會影片、Podcast、書：查無。</li>
+    <li>對 SMCI、MRVL、BE、NBIS 的有日期有價格呼叫或具名 DRAM 論點：查無（只有表格／脈絡提及）。</li>
+    <li>2026 年 12 月說明會與 12/07 strike 表的完整內容：只有索引摘要。</li>
+    <li>P1GPT／DEoT 的獨立複現：查無。</li>
+    <li>部位大小、停損 %、最大回撤規則：論文與產品頁均未公布——這是你必須自己訂的部分。</li>
+  </ul></div>
+</section>
+
+<section id="sources">
+  <h2><span class="no">SOURCES</span>來源</h2>
+  <p class="lede">研究日期 2026-12-11。論文與 Neurowatt／PR Newswire 頁面為即時讀取驗證；Threads／Instagram 貼文僅經搜尋索引取得，屬索引層級摘要，未逐篇開啟驗證。本頁為教育整理，不是投資建議，也不推薦任何股票。</p>
+  <ol class="sources">
+    <li>P1GPT 論文 — <a href="https://arxiv.org/html/2510.23032v1" target="_blank" rel="noopener">arxiv.org/html/2510.23032v1</a>；摘要頁 <a href="https://arxiv.org/abs/2510.23032" target="_blank" rel="noopener">arxiv.org/abs/2510.23032</a></li>
+    <li>DEoT 論文 — <a href="https://arxiv.org/abs/2504.07872v1" target="_blank" rel="noopener">arxiv.org/abs/2504.07872v1</a></li>
+    <li>Neurowatt P1Quant — <a href="https://www.neurowatt.ai/solutions/p1quant" target="_blank" rel="noopener">neurowatt.ai/solutions/p1quant</a></li>
+    <li>Neurowatt About — <a href="https://www.neurowatt.ai/company/about" target="_blank" rel="noopener">neurowatt.ai/company/about</a></li>
+    <li>PR Newswire，香港金融科技週 2025-11-04 — <a href="https://www.prnewswire.com/apac/news-releases/neurowatt-captivates-hong-kong-fintech-week-80-of-users-report-faster-trade-decision-making-302603667.html?site_refer=press-release-widget,press-release-widget,press-release-widget,press-release-widget,press-release-widget,press-release-widget,press-release-widget,press-release-widget" target="_blank" rel="noopener">prnewswire.com</a></li>
+    <li>Nasdaq Milestone Makers 2025 亞洲 cohort — <a href="https://nasdaqcenter.org/2025/06/11/meet-the-entrepreneurs-in-our-2025-asia-milestone-makers-cohort/" target="_blank" rel="noopener">nasdaqcenter.org</a></li>
+    <li>PR Newswire 經 Taiwan News，Nasdaq Times Square 2025-08-21 — <a href="https://www.taiwannews.com.tw/news/6184645" target="_blank" rel="noopener">taiwannews.com.tw/news/6184645</a></li>
+    <li>GITEX Asia，Business Times 付費新聞稿 2025-05-02 — <a href="https://www.businesstimes.com.sg/paid-press-release/neurowatt-unveils-next-gen-ai-powered-fintech-solutions-at-gitex-asia-2025" target="_blank" rel="noopener">businesstimes.com.sg</a></li>
+    <li>Taiwan News，NeuroTeam 2026-09-11 — <a href="https://www.taiwannews.com.tw/news/6438207" target="_blank" rel="noopener">taiwannews.com.tw/news/6438207</a></li>
+    <li>Neurowatt 公司檔案 — <a href="https://akta.pro/company-profiles/00056in/neurowatt" target="_blank" rel="noopener">akta.pro</a></li>
+    <li>P1GPT 二手摘要 — <a href="https://llmforfinance.com/paper/2510.23032.html" target="_blank" rel="noopener">llmforfinance.com</a></li>
+    <li>DEoT 二手評論 — <a href="https://cognaptus.com/blog/2025-04-12-two-heads-are-better-than-one-how-dualengine-ai-reshapes-analytical-thinking/" target="_blank" rel="noopener">cognaptus.com</a></li>
+    <li>Threads 2026-12-03「下三步」 — <a href="https://www.threads.com/@p1trader/post/DgfUjfmE9TF" target="_blank" rel="noopener">threads.com/@p1trader/post/DgfUjfmE9TF</a></li>
+    <li>Threads 2026-12-07 strike 表 — <a href="https://www.threads.com/@p1trader/post/Dgpsqb2k3sC" target="_blank" rel="noopener">threads.com/@p1trader/post/Dgpsqb2k3sC</a></li>
+    <li>Threads 2026-04-18 +247.97% — <a href="https://www.threads.com/@p1trader/post/DXRZZ_uE1Uc" target="_blank" rel="noopener">threads.com/@p1trader/post/DXRZZ_uE1Uc</a></li>
+    <li>Threads 2026-04-23 CAR 賣權 — <a href="https://www.threads.com/@p1trader/post/DXeyxaZEzDR" target="_blank" rel="noopener">threads.com/@p1trader/post/DXeyxaZEzDR</a></li>
+    <li>Threads 2026-08-17 SOXL／QQQ 賣權 — <a href="https://www.threads.com/@p1trader/post/DcJQT5gE9ob" target="_blank" rel="noopener">threads.com/@p1trader/post/DcJQT5gE9ob</a></li>
+    <li>Threads 2026-08-20 ETHA／PURR — <a href="https://www.threads.com/@p1trader/post/DcPgLfuE2IJ" target="_blank" rel="noopener">threads.com/@p1trader/post/DcPgLfuE2IJ</a></li>
+    <li>Threads 2025-09-13 TSLA／BABA — <a href="https://www.threads.com/@p1trader/post/DOh8LWtDkaw" target="_blank" rel="noopener">threads.com/@p1trader/post/DOh8LWtDkaw</a></li>
+    <li>Instagram GTC25 2025-03-28 — <a href="https://www.instagram.com/p/DHuSGh9z8ms/" target="_blank" rel="noopener">instagram.com/p/DHuSGh9z8ms</a></li>
+    <li>Direxion AVL — <a href="https://www.direxion.com/product/daily-avgo-bull-and-bear-leveraged-single-stock-etfs" target="_blank" rel="noopener">direxion.com</a></li>
+    <li>ETFIQ 個股槓桿 ETF（2026 年 12 月） — <a href="https://etfiq.com/questions/what-is-a-single-stock-leveraged-etf" target="_blank" rel="noopener">etfiq.com</a></li>
+    <li>Tradestie 槓桿 ETF 衰減（2026 年 12 月） — <a href="https://tradestie.com/apps/investment-advisor/leveraged-etf-decay/" target="_blank" rel="noopener">tradestie.com</a></li>
+  </ol>
+</section>
+
+<footer>整理自公開網路內容（論文、公司頁面、新聞稿、社群貼文索引），2026-12-11。標示「論文宣稱／自述」者未經獨立驗證。本頁僅供學習，不是投資建議；任何交易前請自行查證並評估風險。</footer>
+</div>
+
+<script>
+(function(){
+  var lenses=[
+    {id:'fund',name:'基本面 Fundamental',hint:'營收／盈餘趨勢、營業利益率、自由現金流、負債、本益比 vs 歷史與同業'},
+    {id:'tech',name:'技術面 Technical',hint:'股價 vs 20／50 日均線、RSI、量能、支撐／阻力、距高點距離'},
+    {id:'news',name:'新聞／情緒 News',hint:'事實型催化劑（財報、訂單、政策）vs 意見型熱度；情緒是否極端擁擠'},
+    {id:'sector',name:'產業／板塊 Sector',hint:'板塊趨勢（如 SOXX）、供應鏈、輪動方向、主題證據強弱'}
+  ];
+  var state={};
+  var box=document.getElementById('lenses');
+  lenses.forEach(function(L){
+    state[L.id]=null;
+    var d=document.createElement('div');d.className='lens';
+    d.innerHTML='<h3>'+L.name+'</h3><p class="small" style="margin:0">'+L.hint+'</p>';
+    var seg=document.createElement('div');seg.className='seg';
+    [['yes','✓ 對齊'],['maybe','？ 不明'],['no','✗ 衝突']].forEach(function(o){
+      var b=document.createElement('button');b.type='button';b.className=o[0];b.textContent=o[1];
+      b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',L.name+' '+o[1]);
+      b.addEventListener('click',function(){
+        state[L.id]=o[0];
+        seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+        render();
+      });
+      seg.appendChild(b);
+    });
+    d.appendChild(seg);box.appendChild(d);
+  });
+  function render(){
+    var yes=0,no=0,maybe=0,done=0;
+    lenses.forEach(function(L){var v=state[L.id];if(v){done++;if(v==='yes')yes++;else if(v==='no')no++;else maybe++;}});
+    var v=document.getElementById('verdict');
+    if(done<4){v.innerHTML='<b>還差 '+(4-done)+' 個面向</b><br><span class="small">四個面向都評完才下結論——證據不足就標「？」，先去查，不要猜。</span>';return;}
+    if(yes===4)v.innerHTML='<b>4／4 對齊 → 可考慮完整部位</b><br>但仍要先寫好失效條件、最大虧損與出場計畫，部位大小由風險決定，不是由信心決定。';
+    else if(yes===3)v.innerHTML='<b>3／4 對齊 → 半倉，或等第四個面向確認</b><br>'+(no?'有一個面向明確衝突：先想清楚它為什麼衝突、什麼證據能化解。':'有一個面向不明：補齊證據前不要放大部位。');
+    else v.innerHTML='<b>'+yes+'／4 對齊 → 不開新倉，抱現金</b><br>這正是「contextual exposure」：訊號衝突時縮手。把這檔放回觀察名單，等對齊再說。';
+  }
+  render();
+
+  function sim(moves,label){
+    var stock=100,etf=100;
+    moves.forEach(function(m){stock*=1+m;etf*=1+2*m;});
+    var sRet=(stock-100),eRet=(etf-100);
+    function fmt(x){return (x>=0?'+':'')+x.toFixed(1)+'%';}
+    document.getElementById('simOut').innerHTML=
+      '<div class="card"><span class="small">原股（起始 100）</span><b>'+stock.toFixed(1)+'</b><span class="mono">'+fmt(sRet)+'</span></div>'+
+      '<div class="card"><span class="small">天真預期：2 × 原股漲跌</span><b>'+(100+2*sRet).toFixed(1)+'</b><span class="mono">'+fmt(2*sRet)+'</span></div>'+
+      '<div class="card"><span class="small">2 倍 ETF 實際（每日重置）</span><b>'+etf.toFixed(1)+'</b><span class="mono">'+fmt(eRet)+'</span></div>';
+    var gap=eRet-2*sRet;
+    document.getElementById('simNote').textContent=label+' 實際與天真預期差 '+(gap>=0?'+':'')+gap.toFixed(1)+' 個百分點。'+
+      (gap<-0.05?'這就是波動耗損：震盪越大、時間越長，差距越大——所以它不是買入持有的替代品。':
+       gap>0.05?'順勢連漲時每日重置反而複利放大——但你無法事前保證趨勢不中斷，一旦反轉震盪，耗損立刻開始。':
+       '差距很小是因為這段走勢接近直線；真實市場很少如此。');
+  }
+  document.getElementById('simRun').addEventListener('click',function(){sim([.10,-.10,.10,-.10],'原股 +10%、−10%、+10%、−10% 四天。');});
+  document.getElementById('simChop').addEventListener('click',function(){sim([.20,-.17,.20,-.17],'原股 +20%、−17%、+20%、−17% 四天，約回到原點。');});
+  document.getElementById('simTrend').addEventListener('click',function(){sim([.05,.05,.05,.05],'原股連漲四天、每天 +5%。');});
+  sim([.10,-.10,.10,-.10],'原股 +10%、−10%、+10%、−10% 四天。');
+})();
+</script>
+</body>
+</html>
