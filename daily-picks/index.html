@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日盤前選股｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>每日盤前選股</h1><p>P1 四鏡頭 + 大波動評分卡，產生今日清單（本機）</p></header><main>
+<div class="card"><div class="grid"><div><label>代號/名稱</label><input id="name" value="範例"></div>
+<div><label>基本面 0-25</label><input id="s1" type="number" value="18"></div><div><label>技術面 0-25</label><input id="s2" type="number" value="20"></div>
+<div><label>消息面 0-25</label><input id="s3" type="number" value="15"></div><div><label>族群面 0-25</label><input id="s4" type="number" value="20"></div>
+<div><label>觸發價</label><input id="entry" type="number" value="100"></div><div><label>失效價</label><input id="stop" type="number" value="94"></div>
+<div><label>目標價</label><input id="target" type="number" value="112"></div></div>
+<button onclick="add()">評分並加入清單</button><button class="alt" onclick="clearAll()">清空</button><div class="out" id="out"></div></div>
+<div class="card"><h2>今日清單</h2><div id="list"></div><p class="note">最多列 3 檔對齊標的；觸發不完整就等，不硬湊。盤勢防禦時只留最強一檔或空手。</p></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function render(){let a=load('picks',[]);$('list').innerHTML=a.length?a.map(x=>'<p>'+x+'</p>').join(''):'尚無'}
+function add(){let s=v('s1')+v('s2')+v('s3')+v('s4'),rr=(v('target')-v('entry'))/Math.max(.01,v('entry')-v('stop'));
+let line=$('name').value+'｜P1 '+s+'/100｜觸發 '+fmt(v('entry'))+' 失效 '+fmt(v('stop'))+' 目標 '+fmt(v('target'))+'｜風報比 1:'+rr.toFixed(2)+'｜'+(s>=70&&rr>=1.5?'對齊候選':s>=55?'觀察':'不列入');
+let a=load('picks',[]);a.unshift(line);save('picks',a.slice(0,20));$('out').textContent=line;render()}
+function clearAll(){save('picks',[]);render()}render();</script></body></html>
