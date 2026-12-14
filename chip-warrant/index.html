@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>籌碼分點權證監控｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>籌碼分點權證監控</h1><p>權證精選評分、觸發/停損/停利與觀察清單</p></header><main>
+<div class="card"><h2>權證評分（100 分）</h2><div class="grid">
+<div><label>標的代號/名稱</label><input id="name" value="範例 2330"></div>
+<div><label>標的現價</label><input id="price" type="number" value="100"></div>
+<div><label>月線（20MA）</label><input id="ma20" type="number" value="96"></div>
+<div><label>主力分點連買天數</label><input id="days" type="number" value="5"></div>
+<div><label>量比（對20日均量）</label><input id="vol" type="number" step="0.1" value="1.8"></div>
+<div><label>權證價格</label><input id="wp" type="number" step="0.01" value="1.20"></div>
+<div><label>距到期天數</label><input id="exp" type="number" value="120"></div>
+<div><label>發行商穩定（統一/凱基等）</label><select id="issuer"><option value="1">是</option><option value="0">否</option></select></div>
+</div><button onclick="calc()">計算</button><button class="alt" onclick="add()">加入觀察清單</button><div class="out" id="out"></div></div>
+<div class="card"><h2>觀察清單（本機）</h2><div id="list"></div></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let last='';function calc(){let s=0,r=[];if(v('price')>v('ma20')){s+=30;r.push('站上月線 +30')}else r.push('未站月線 +0');
+let d=Math.min(v('days'),5);s+=d*8;r.push('分點連買 '+v('days')+' 天 +'+d*8);let vv=v('vol')>=2?20:v('vol')>=1.5?15:v('vol')>=1?8:0;s+=vv;r.push('量比 +'+vv);
+if(v('exp')>90){s+=10;r.push('到期>90天 +10')}if($('issuer').value=='1'){s+=10;r.push('穩定發行商 +10')}s=Math.min(s,100);
+let verdict=s>=70&&v('price')>v('ma20')&&v('days')>=3?'精選候選（仍須觸發確認）':s>=50?'觀察':'不列入';
+last=$('name').value+'｜'+s+'分｜'+verdict+'\n'+r.join('、')+'\n權證停損(-10%)：'+fmt(v('wp')*.9)+'｜賣半(+30%)：'+fmt(v('wp')*1.3)+'\n標的失效：收盤跌破月線 '+fmt(v('ma20'))+' 或進場理由消失；3天不動檢討輪出。不攤平、不用融資加碼。';
+$('out').textContent=last}
+function render(){let a=load('chipwatch',[]);$('list').innerHTML=a.length?a.map((x,i)=>'<p>'+x+' <button class=alt onclick="del('+i+')">刪</button></p>').join(''):'尚無'}
+function add(){if(!last)calc();let a=load('chipwatch',[]);a.unshift(last.replace(/\n/g,' '));save('chipwatch',a);render()}
+function del(i){let a=load('chipwatch',[]);a.splice(i,1);save('chipwatch',a);render()}calc();render();</script></body></html>
