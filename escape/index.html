@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>逃頂方法與帳號查核</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel2:#eceef2; --ink:#14181f; --muted:#5b6472;
+  --line:#d8dde6; --red:#c62f3b; --redbg:#fdecee; --amber:#b45309; --amberbg:#fdf3e3;
+  --green:#137547; --greenbg:#e6f4ec; --blue:#1d4ed8; --bluebg:#e8eefc;
+  --dark:#10141c; --darkink:#eef1f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1016; --panel:#161b24; --panel2:#1e2531; --ink:#eef1f6; --muted:#9aa5b5;
+    --line:#2a3242; --red:#ff6b76; --redbg:#33161a; --amber:#f5b45a; --amberbg:#33250f;
+    --green:#4cc38a; --greenbg:#122b1f; --blue:#7aa5ff; --bluebg:#17233f; --dark:#05070b; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.mono{font-family:"IBM Plex Mono",monospace}
+a{color:var(--blue);text-decoration:none;word-break:break-all}
+a:hover{text-decoration:underline}
+button{min-height:40px;cursor:pointer;font-family:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 72px}
+
+/* hero */
+.hero{background:var(--dark);color:var(--darkink);margin:0 0 28px;padding:44px 0 36px}
+.hero .wrap{padding-bottom:0}
+.hero .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;color:#f5b45a;margin:0 0 14px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.18;margin:0 0 16px;font-weight:900}
+.hero h1 em{font-style:normal;color:#ff6b76}
+.hero p.lead{font-size:clamp(15px,2.4vw,18px);color:#c3ccd9;max-width:760px;margin:0 0 22px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:0 0 20px}
+.four div{background:#171d29;border:1px solid #2a3242;border-radius:12px;padding:14px 16px}
+.four b{display:block;font-size:16px;margin-bottom:4px}
+.four span{font-size:13.5px;color:#9aa5b5;line-height:1.55;display:block}
+.four .n{font-family:"IBM Plex Mono",monospace;color:#ff6b76;font-size:12px;letter-spacing:.1em}
+.hero .caveat{font-size:13px;color:#8b96a8;border-top:1px solid #2a3242;padding-top:14px;margin:0}
+.hero nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.hero nav a{color:#eef1f6;border:1px solid #39445a;border-radius:999px;padding:8px 16px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.hero nav a:hover{background:#1e2531;text-decoration:none}
+
+h2{font-size:clamp(22px,4vw,30px);font-weight:900;margin:44px 0 6px;line-height:1.3}
+h2 .no{font-family:"IBM Plex Mono",monospace;color:var(--red);font-size:.62em;letter-spacing:.12em;display:block;margin-bottom:4px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:820px;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.b-red{background:var(--redbg);color:var(--red)} .b-amber{background:var(--amberbg);color:var(--amber)}
+.b-green{background:var(--greenbg);color:var(--green)} .b-blue{background:var(--bluebg);color:var(--blue)}
+.b-grey{background:var(--panel2);color:var(--muted)}
+.src{font-size:12.5px;color:var(--muted)}
+.src a{font-size:12.5px}
+
+/* timeline */
+.tl{display:grid;gap:12px}
+.tl article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:118px 1fr;gap:16px}
+.tl time{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--red);font-size:14px;padding-top:2px}
+.tl h3{margin:0 0 6px;font-size:17px}
+.tl p{margin:0 0 6px;font-size:14.5px}
+.big{font-family:"IBM Plex Mono",monospace;font-weight:700}
+@media(max-width:560px){.tl article{grid-template-columns:1fr;gap:4px}}
+
+/* dashboard */
+.dash{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.dash-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.dash-top button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700}
+.dash-top button:hover{border-color:var(--red);color:var(--red)}
+.score{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--dark);color:var(--darkink);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.score .num{font-family:"IBM Plex Mono",monospace;font-size:52px;font-weight:700;line-height:1}
+.score .num small{font-size:18px;color:#8b96a8}
+.score .act{flex:1;min-width:220px}
+.score .act b{font-size:19px;display:block;margin-bottom:4px}
+.score .act span{font-size:14px;color:#c3ccd9}
+.meter{display:flex;gap:4px;margin-top:10px}
+.meter i{height:8px;flex:1;border-radius:4px;background:#2a3242}
+.meter i.on1{background:#4cc38a}.meter i.on2{background:#f5b45a}.meter i.on3{background:#ff6b76}
+.grid12{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ind{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);width:100%}
+.ind:hover{border-color:var(--muted)}
+.ind[aria-pressed="true"]{border-color:var(--red);background:var(--redbg)}
+.ind .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.ind b{font-size:15.5px}
+.ind .lamp{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.ind[aria-pressed="true"] .lamp{color:#fff;background:var(--red);border-color:var(--red)}
+.ind p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.ind .meta{margin-top:8px;font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}
+.bands div{border-radius:12px;padding:14px 16px;font-size:14px}
+.bands b{display:block;margin-bottom:4px;font-size:15px}
+.band-g{background:var(--greenbg)} .band-a{background:var(--amberbg)} .band-r{background:var(--redbg)}
+.note{font-size:13.5px;color:var(--muted);margin:14px 0 0}
+
+
+/* full exit */
+.subh{font-size:19px;font-weight:900;margin:30px 0 8px}
+.families{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.fam{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.fam b{font-size:15.5px;display:block}
+.fam p{margin:4px 0 10px;font-size:13px;color:var(--muted);line-height:1.55}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 0;font-size:13px;font-weight:700}
+.seg button[aria-pressed="true"][data-v="0"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg button[aria-pressed="true"][data-v="1"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.seg button[aria-pressed="true"][data-v="2"]{background:var(--red);border-color:var(--red);color:#fff}
+#confirm-toggles button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:16px}
+.tier-card{border-radius:14px;padding:16px 18px;font-size:14px}
+.tier-card>b{display:block;font-size:16px;margin-bottom:4px}
+.tier-cond{display:block;font-size:13px;font-weight:700;margin-bottom:10px;line-height:1.55}
+.thr{display:grid;gap:10px}
+.thr article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.thr h3{margin:0 0 8px;font-size:16px}
+.thr dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;margin:0}
+.thr dt{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.thr dd{margin:2px 0 0;font-size:14px;line-height:1.6}
+
+/* methods */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.methods{display:grid;gap:10px}
+.method{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.method .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.method h3{margin:0;font-size:17px}
+.method dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;margin:0}
+.method dt{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.method dd{margin:2px 0 0;font-size:14px;line-height:1.6}
+.method dd.verdict{font-weight:500}
+
+/* accounts */
+.accts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.acct{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.acct h3{margin:0 0 2px;font-size:17px}
+.acct .meta{font-size:13px;color:var(--muted);margin:0 0 10px}
+.acct p{font-size:14px;margin:0 0 8px}
+.acct .row{font-size:13.5px;margin:0 0 6px}
+.acct .row b{color:var(--muted);font-size:12px;letter-spacing:.05em;display:block}
+.flag{background:var(--amberbg);border-radius:12px;padding:14px 18px;font-size:14.5px;margin-top:14px}
+
+/* rank + evidence */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+ol.rank{margin:0;padding:0;list-style:none;counter-reset:r}
+ol.rank li{counter-increment:r;padding:12px 0 12px 46px;position:relative;border-bottom:1px solid var(--line);font-size:14.5px}
+ol.rank li:last-child{border-bottom:0}
+ol.rank li::before{content:counter(r);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;
+  background:var(--dark);color:#f5b45a;font-family:"IBM Plex Mono",monospace;font-weight:700;
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+ol.rank b{display:block;font-size:15.5px}
+ul.plain{margin:0;padding-left:20px;font-size:14.5px}
+ul.plain li{margin-bottom:8px}
+.evi{display:grid;gap:10px}
+.evi article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.evi h3{margin:0 0 6px;font-size:16px}
+.evi p{margin:0;font-size:14.5px}
+.openq{background:var(--panel);border:1.5px dashed var(--amber);border-radius:14px;padding:18px}
+footer{margin-top:52px;border-top:1px solid var(--line);padding-top:20px}
+footer h2{margin-top:0}
+.sources{font-size:13px;color:var(--muted);columns:2;column-gap:32px;padding-left:18px}
+.sources li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:640px){.sources{columns:1}.grid12,.accts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">中英文資料查核 · 檢索日期 2026-12-12</p>
+    <h1>逃頂不是猜頂，<br>是<em>分級降曝險</em></h1>
+    <p class="lead">2026 年 9–10 月真正事前亮燈的，不是單一「逃頂指標」，而是四組背離同時出現。目標不應是「猜頂全出」，而是預先寫好分級降曝險：三組亮燈先去槓桿、停加碼；再加價格確認才砍進攻部位；跌破 200DMA／10 個月均線才進防守 regime。誤報成本主要是少賺最後一段與來回交易成本——那是保險費，不是失敗。</p>
+    <div class="four">
+      <div><span class="n">背離 01</span><b>寬度背離</b><span>指數創新高，漲跌家數與站上均線比例卻轉弱。</span></div>
+      <div><span class="n">背離 02</span><b>半導體領導力先轉弱</b><span>SOX 較 6 月高點低約 14%，領先族群先做低高點。</span></div>
+      <div><span class="n">背離 03</span><b>台灣籌碼移轉</b><span>外資現貨／期貨偏空，融資餘額卻仍往上衝。</span></div>
+      <div><span class="n">背離 04</span><b>利率／估值脆弱</b><span>10 年美債約 5.29%、實質殖利率約 2.9%、CAPE 約 40。</span></div>
+    </div>
+    <p class="caveat">證據等級說明：本頁數字多為搜尋索引／頁面摘要（index），旺來 2026-11-21 貼文為 2026-12-12 即時開啟原頁核對（verified live）；未做即時行情查核；歷史讀數應再以 TWSE／TAIFEX／FRED／Cboe 原始資料複核。原則：無日期連結者不稱「事前預警」；不捏造績效。信心：中高（多源一致）。</p>
+    <nav>
+      <a href="#timeline">2026 頂部證據</a><a href="#dashboard">12 項警示儀表板</a><a href="#fullexit">完全清空 Tier 規則</a>
+      <a href="#methods">方法逐項查核</a><a href="#accounts">10/6 前警告者查核</a>
+      <a href="#people">有方法逃頂的人</a><a href="#bothways">多空天天賺查核</a><a href="#rank">排名短名單</a><a href="#evidence">有效 vs 傳說</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="timeline">
+  <h2><span class="no">01 / EVIDENCE</span>2026 年 9–10 月：訊號在頂部前就存在</h2>
+  <p class="sub">以下每筆都附來源站。注意哪些是事前、哪些是事後整理——這正是分辨「警告」與「故事」的關鍵。</p>
+  <div class="tl">
+    <article><time>2026-07-29</time><div>
+      <h3>今周刊籌碼移轉框架（事前）</h3>
+      <p>外資年內賣超 <span class="big">1.7 兆</span>、投信買超 <span class="big">9,094 億</span>、融資增 <span class="big">3,850 億</span>，警告籌碼移向「猶豫投資人」、利多不漲。框架不給日期——7 月之後指數仍創新高。</p>
+      <p class="src">來源：今周刊 <a href="https://www.businesstoday.com.tw/article/category/183008/post/202607290084/">businesstoday.com.tw</a>（index）</p>
+    </div></article>
+    <article><time>2026-09-22</time><div>
+      <h3>美股寬度崩壞：新低 30 家 vs 新高 7 家</h3>
+      <p>S&amp;P 500 漲 ≥1% 至近高、新低家數卻多於新高，SentimenTrader 指歷史僅 1929、1999 年類似。9/28 週報再觸發 New Low Spike、Titanic Syndrome，結論近月防守、但「長期大頂未成」。</p>
+      <p class="src">來源：aistockwire.com 轉載、SentimenTrader 週報 <a href="https://mailchi.mp/sentimentrader/a-potential-opportunity-in-utilities">mailchi.mp</a>（index）</p>
+    </div></article>
+    <article><time>2026-09-23</time><div>
+      <h3>BTIG Krinsky「Super-ficial Rally」（事前，台股頂前約 2 週）</h3>
+      <p>SOX 較 6 月高點低約 <span class="big">14%</span>，30 檔成分股僅 3 檔較指數接近高點、10 檔較 52 週高點跌逾 30%、平均跌幅約 26%；S&amp;P 500 連 5 日新低多於新高，近月漲 1.2% 但 11 類股 9 檔下跌；銀行股較高點低逾 10%。</p>
+      <p class="src">來源：BigGo Finance、Finwire 報導 <a href="https://finwire.io/news/stock-markets-news/btigs-krinsky-warns-2000-like-signals-are-mounting">finwire.io</a>（index）</p>
+    </div></article>
+    <article><time>2026-09-30</time><div>
+      <h3>利率脆弱、信用未確認</h3>
+      <p>10 年美債 <span class="big">5.29%</span>、10 年 TIPS 實質殖利率 <span class="big">2.93%</span>（9/30）；HY OAS 約 <span class="big">302–312bp</span>，僅溫和擴大、非危機水準。FINRA 美國融資債務 9 月 <span class="big">1.480 兆美元</span>，接近 6 月紀錄 1.502 兆、年增約 31%。</p>
+      <p class="src">來源：Mariemont Capital、Vontobel 月報、davefinances.com（index）</p>
+    </div></article>
+    <article><time>2026-10-06</time><div>
+      <h3>台股創高當天，內部已經轉弱</h3>
+      <p>台股收 <span class="big">49,822.55</span> 創高，當日上漲 <span class="big">462 家</span>、下跌 <span class="big">519 家</span>；外資及陸資賣超約 <span class="big">66.6 億元</span>、投信賣超約 <span class="big">142.6 億元</span>；融資金額餘額增至 <span class="big">6,376.6 億元</span>；外資台指期淨空單約 <span class="big">79,517 口</span>。同日 S&amp;P 500 收紀錄 <span class="big">7,818.93</span>，僅 <span class="big">46.8%</span> 成分股在自身 200DMA 之上（市值加權則 73.8%）。</p>
+      <p class="src">來源：方格子 vocus.cc、AInvest（index，2026-12-12 讀）</p>
+    </div></article>
+    <article><time>2026-10-08</time><div>
+      <h3>外資現貨大賣，融資反向增加</h3>
+      <p>外資現貨賣超約 <span class="big">758.5 億元</span>，融資餘額卻增約 <span class="big">64.0 億元</span>；外資台指期淨空單達 <span class="big">83,194 口</span>（10/15 達 97,582 口）。RSI(14) 回落至 66 退出超買、KD 高檔死叉——這是同步確認，不是事前預言。台指 put/call 未平倉比降至 80.18，避險未跟上。</p>
+      <p class="src">來源：moneyturbo.tw、方格子 vocus.cc、Signova 台股晨報 PDF（index）</p>
+    </div></article>
+    <article><time>2026-10-12</time><div>
+      <h3>融資餘額見高點</h3>
+      <p>上市融資餘額達 <span class="big">6,533 億元</span>高點，較 2025 年底 3,434 億元增逾九成；外資 10 月賣超 <span class="big">9,943 億元</span>。</p>
+      <p class="src">來源：larrychen.com.tw（index）</p>
+    </div></article>
+    <article><time>未亮燈</time><div>
+      <h3>單靠情緒與信用會漏報</h3>
+      <p>AAII 情緒、VIX 期限結構、信用利差絕對水準在頂部前並未極端：9 月初 AAII bull-bear <span class="big">−11.5</span>、10/14 週 <span class="big">−2.9</span>（偏悲觀）；VIX 9 月底 16.34、10/15 16.46；equity put/call 10/15 為 0.62。200DMA／10 個月均線則是跌破後才觸發的保險，不預測頂部。</p>
+      <p class="src">來源：Thalassa Capital、Clearly Investments（index）</p>
+    </div></article>
+  </div>
+</section>
+
+<section id="dashboard">
+  <h2><span class="no">02 / DASHBOARD</span>台＋美 12 項警示儀表板（可操作）</h2>
+  <p class="sub">每週五收盤更新（台股籌碼每日、TDCC 每週、FINRA 每月）。點選亮燈的指標計分；同組高度相關者（VIX／put-call／AAII）已合併為第 11 項，避免重複計票。先用兩個回看預設感受 2026 年的節奏，再換成你每週自己查的讀數。</p>
+  <div class="dash">
+    <div class="dash-top">
+      <button type="button" id="preset-sep">回看：2026 年 9 月底</button>
+      <button type="button" id="preset-oct">回看：2026 年 10/06–08</button>
+      <button type="button" id="preset-clear">清除</button>
+    </div>
+    <div class="score" aria-live="polite">
+      <div class="num"><span id="score-num">0</span><small> / 12</small></div>
+      <div class="act"><b id="score-title">正常進攻</b><span id="score-desc">可持有半導體核心部位，槓桿仍須受單筆風險上限約束。</span>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="grid12" id="grid12"></div>
+    <div class="bands">
+      <div class="band-g"><b>0–2 分：正常進攻</b>可持有半導體核心部位，槓桿仍受單筆風險上限約束。</div>
+      <div class="band-a"><b>3–4 分：降槓桿</b>停加碼、融資／質押／正2 先降至零或近零、停損收緊至 50DMA／月線。</div>
+      <div class="band-a"><b>5–6 分：砍進攻</b>半導體曝險砍 1/3–1/2，轉現金／短債／防禦，保留核心龍頭。</div>
+      <div class="band-r"><b>≥7 分或跌破 200DMA：防守</b>股票曝險降至預設防守水位（如 30–50%），等寬度修復＋收復 50DMA＋外資賣壓收斂才分批回補。</div>
+    </div>
+    <p class="note"><b>回補規則（避免賣飛後追高）：</b>分數降至 ≤2 且指數收復 50DMA 連 3 日，或 follow-through 式放量上漲＋新高家數擴大，分 3 批回補。</p>
+    <p class="note"><b>2026 回看：</b>9 月底約亮 #7、#8、#10（實質利率）、#11（融資）、#12，台股 #3、#4 部分亮——已達「降槓桿／砍進攻」邊界；10/06–08 再加 #1、#2，至少應執行砍進攻（全亮計分已達防守門檻），而非等 200DMA。評分行動為範例，須依個人回撤承受度調整。</p>
+  </div>
+</section>
+
+<section id="fullexit">
+  <h2><span class="no">03 / FULL EXIT</span>完全清空持股的警訊：兩段式 Tier 規則</h2>
+  <p class="sub">先講前提與教訓。台股 2026-10-06 收 <span class="big">49,822.55</span>、盤中 49,968.92 為當時收盤新高，櫃買同日 −0.37%；外資現貨賣超 66.57 億元、投信賣超 142.65 億元、台指期淨空單增至 79,517 口。其後 11-20 收 36,033.29，自高點 −27.7%。SOX 2026-06-22 收盤高點 14,634.72，10-06 約 13,218，屬 lower high（約 −9.7%）。</p>
+  <div class="flag" style="margin:0 0 14px"><b>最重要的教訓：頂部是「廣度＋領先股＋估值/利率脆弱」先壞，信用與波動率後壞。</b>2026-10-06 頂部，HY OAS 約 315bp、VIX 15.01 且 contango（VIX3M 17.64，比值約 0.85）、NFCI 約 −0.47（寬鬆）全部沒有確認。若等這些轉紅才清倉，會等到跌勢中後段。沒有任何單一指標歷史上能可靠 justify「完全清倉」。</div>
+  <p class="src" style="margin-bottom:16px">來源：Focus Taiwan、工商時報、thetechbag.com（index，2026-12-12 讀）<a href="https://focustaiwan.tw/business/202610060015">focustaiwan.tw</a> · <a href="https://www.ctee.com.tw/news/20261007700058-439901">ctee.com.tw</a> · <a href="https://www.thetechbag.com/blog/chip-shares-sixth-6-percent-fall-sox-36-percent-below-high">thetechbag.com</a> · <a href="https://en.7evenguy.com/taiwan-stock-market-crashes/">en.7evenguy.com</a></p>
+
+  <div class="cols">
+    <div class="card"><h3 style="margin-top:0">先分三桶，「完全清空」只動前兩桶</h3>
+      <ul class="plain">
+        <li><b>進攻桶</b>：槓桿 ETF、融資、集中型 AI/半導體、單一主題 &gt; 組合 25%</li>
+        <li><b>核心桶</b>：寬基指數／優質股</li>
+        <li><b>防禦/停泊桶</b>：現金、短債、既定低波配置——不清掉</li>
+      </ul>
+      <p style="font-size:14.5px;margin:10px 0 0">「完全清空」＝清空進攻桶＋核心桶降至事前下限，不是賣掉防禦桶。五個訊號家族各評 green／amber／red：(1) 領先股趨勢、(2) 廣度、(3) 估值/利率、(4) 信用/波動/金融條件、(5) 籌碼/槓桿/匯率（台股）或部位擁擠（美股）。</p></div>
+    <div class="card"><h3 style="margin-top:0">假訊號成本，事前接受</h3>
+      <p style="font-size:14.5px;margin:0">廣度薄弱單獨看，歷史上後續 12 個月報酬並不差（一項回測：指數新高而廣度最薄時後續 12 個月平均 +14%）。200DMA 規則 1993–2026 把 SPY 最大回撤由 −55.2% 降至 −24.6%，但年化 8.9% vs 買進持有 10.9%（10 個月版 9.6%）。完全清倉買的是「避免毀滅性回撤與被迫賣出」，代價是錯過反彈與買回更高。沒有再進場規則的清倉，只是把市場風險換成永久現金拖累。</p>
+      <p class="src">來源：<a href="https://ben.to/thin-breadth-study/">ben.to</a>、<a href="https://ripbacktest.com/posts/200-day-moving-average-strategy-spy/">ripbacktest.com</a>（index）</p></div>
+  </div>
+
+  <h3 class="subh">Tier 判定器（點選五個家族的評級）</h3>
+  <p class="sub">用回看預設感受 2026 年的觸發時點，或換成你每週自己查的讀數。Tier 2-early 不要求家族 (4) 轉紅——等信用確認就不是 early。</p>
+  <div class="dash">
+    <div class="dash-top">
+      <button type="button" data-tier-preset="us0925">回看：2026-09-25 美股半導體</button>
+      <button type="button" data-tier-preset="tw0928">回看：2026-09-28 台股進攻桶</button>
+      <button type="button" data-tier-preset="tw1006">回看：2026-10-06 台股創高日</button>
+      <button type="button" data-tier-preset="tw1015">回看：2026-10-15 台股確認</button>
+      <button type="button" data-tier-preset="clear">清除</button>
+    </div>
+    <div id="families" class="families"></div>
+    <p class="note" style="margin-top:16px"><b>價格＋資金流確認（Tier 2-confirmed，兩項都要）：</b></p>
+    <div id="confirm-toggles" class="dash-top" style="margin:8px 0 0"></div>
+    <div class="score" aria-live="polite" style="margin:16px 0 0">
+      <div class="act"><b id="tier-title">未觸發</b><span id="tier-desc">五個家族未達 Tier 1。維持既定部位上限與停損紀律。</span></div>
+    </div>
+  </div>
+
+  <div class="tier-grid">
+    <div class="tier-card band-a"><b>Tier 1 — 減槓桿、砍進攻</b><span class="tier-cond">任 2 家族 amber，或任 1 家族 red</span>
+      <ul class="plain"><li>槓桿歸零：融資清償、正二/槓桿 ETF 清空或降至事前上限 1/3 以下</li><li>進攻桶砍 30–50%、停止新買</li><li>弱勢股（指數新高而個股未創月新高）先清</li><li>單一部位壓回上限（預設 10%，高信念 15%）；AI/半導體合計壓回上限（預設 35%）</li><li>個人維持率 &lt;150% 者融資歸零，不等追繳</li></ul></div>
+    <div class="tier-card band-r"><b>Tier 2-early — 脆弱性清空進攻桶</b><span class="tier-cond">(1) 領先股 red 且 (2) 廣度 red（必要組合），再加 (3) 估值/利率或 (5) 籌碼/槓桿任一 red（充分條件）</span>
+      <ul class="plain"><li>進攻桶完全清空；核心桶砍至下限（原目標 1/3–1/2）</li><li>所得停泊現金/短債</li><li>當日寫下再進場條件與分批比例，簽名存檔</li><li>不做空、不買反向槓桿 ETF 代替清倉（那是新的進攻部位）</li></ul></div>
+    <div class="tier-card band-r"><b>Tier 2-confirmed — 確認清空其餘進攻/核心超額</b><span class="tier-cond">指數收盤跌破月線/50DMA 且量增，或跌破前波低點形成 lower low，並有資金流確認（外資連賣＋台幣貶破，或 HY OAS 1 個月 widen &gt;75bp／VIX backwardation）</span>
+      <ul class="plain"><li>核心桶降至事前最低防禦水位，只留防禦桶＋分批買回現金</li><li>檢查流動性：處置/量縮個股優先出清，不等反彈</li></ul></div>
+  </div>
+  <p class="note"><b>降級/解除：</b>廣度 %&gt;200DMA 回升站上 55% 且領先股站回 50DMA 並創 20 日新高，Tier 2-early 解除一半；其餘依再進場規則。</p>
+
+  <h3 class="subh">2026 年 9–10 月回溯：規則何時觸發（只用當日可得資料）</h3>
+  <div class="tl">
+    <article><time>2026-09-10/11</time><div><h3>脆弱性警示，未觸發</h3><p>Druckenmiller 砍 AI 至半年前 20%、Burry 做空；10 年殖利率逼近 5%。廣度/領先股數據未齊。</p></div></article>
+    <article><time>2026-09-21/22</time><div><h3>(2) 廣度 red</h3><p>S&amp;P +1.5% 距新高 &lt;1%，30 檔 52 週新低 vs 7 檔新高（Goepfert）。</p></div></article>
+    <article><time>2026-09-23</time><div><h3>(1) 領先股 red 確立</h3><p>Krinsky：SOX 距 6 月高 −14%、成分平均 −26%、10/30 檔 &lt;−30%、SOXX 在下彎 50DMA 下。</p></div></article>
+    <article><time>2026-09-24/25</time><div><h3>美股半導體 Tier 2-early 觸發</h3><p>CAPE 41.0、10 年殖利率 5.18%、TIPS 實質利率 2.85%、股權風險溢價（CAPE 基礎）−0.41 個百分點為至少 2003 年來首次負值；%&gt;200DMA 由約 75%→47%（9-25）。取 09-25 為數據齊備日。</p>
+    <p class="src">來源：<a href="https://assetwhisper.com/equity-risk-premium-real-yields-2026/">assetwhisper.com</a>、<a href="https://trendinvestorpro.com/z260925-spy-qqq-breadth/">trendinvestorpro.com</a>（index）</p></div></article>
+    <article><time>2026-09-28</time><div><h3>台股進攻桶 Tier 2-early 觸發（外部領先訊號）</h3><p>Wilson：%&gt;200DMA &lt;50%、Russell 3000 過半距 6 月高 &lt;−20%、警告 5–10% 修正。保守者至遲 10-06（櫃買背離＋外資期現貨雙翻空當日）。</p></div></article>
+    <article><time>2026-10-15</time><div><h3>台股 Tier 2-confirmed 觸發</h3><p>台股 −3.41% 收 46,969.87，跌破月線約 48,041，量約 1.32 兆，外資大賣、期貨空單創高（轉述）。美股半導體確認在 10-14 至 10-16（SOX 連跌至 10-16 連 8 跌、收 11,137，RSI 21.5）。</p>
+    <p class="src">來源：<a href="https://capital.com/zh-hant/news/tai-wan-gu-shi-fang-liang-shou-cuo3">capital.com</a>、<a href="https://www.kitco.com/news/off-the-wire/2026-10-19/mapping-market-semiconductor-stocks-may-be-about-rise">kitco.com</a>（index）</p></div></article>
+    <article><time>2026-10-20</time><div><h3>籌碼/匯率 red 確認（已跌約 −7%）</h3><p>外資連 10 賣累計逾 8,300 億元，台幣收 32.617（18 個月新低），指數回測季線。</p>
+    <p class="src">來源：中央社 <a href="https://www.cna.com.tw/news/afe/202610200294.aspx">cna.com.tw</a>（index）</p></div></article>
+    <article><time>2026-10-30/31</time><div><h3>年線確認——太慢</h3><p>SOXX 跌破 200DMA。只等年線，會錯過大半跌幅；年線只能作核心桶最後防線與再進場錨。</p>
+    <p class="src">來源：<a href="https://www.thelincolnianonline.com/2026/10/31/ishares-semiconductor-etf-nasdaqsoxx-stock-cross-below-200-day-moving-average-time-to-sell.html">thelincolnianonline.com</a>（index）</p></div></article>
+  </div>
+  <div class="flag"><b>誠實註記：</b>Tier 2-early 在 9-25/28 觸發，意味著台股進攻部位會錯過 9-28 至 10-06 的最後一段上漲（指數其後創高）；若市場如 2023–25 多次廣度背離後修復，這會是假訊號。規則的價值不在「抓到頂」，而在把最大回撤與被迫賣出風險事前封頂。反之，只用 Tier 2-confirmed（10-15）仍避開了 10-15 至 11-20 的大部分跌幅（46,970→36,033，約 −23%），代價是先承受約 −5.7%（49,823→46,970）。本規則為事後用當時可得資料回溯建構，<b>不是事前註冊、未經樣本外驗證</b>。</div>
+
+  <h3 class="subh">各訊號家族門檻、假訊號成本與定位</h3>
+  <p class="sub">門檻是綜合文獻與實務慣例的操作化定義，不是自然定律。</p>
+  <div class="thr" id="thr"></div>
+
+  <h3 class="subh">單一個股/部位：完全出場 vs 減碼</h3>
+  <div class="cols">
+    <div class="card"><h3 style="margin-top:0">完全出場（任一成立）</h3><ul class="plain">
+      <li><b>論點失效</b>：原買入理由被財報/訂單/監管/競爭事實推翻（不是股價下跌本身）；或盈餘預估連續下修且股價跌破 200DMA</li>
+      <li><b>相對強度崩壞</b>：大盤創新高而個股未創月新高、甚至破底；或個股距 52 週高 &lt;−30% 而指數距高 &lt;5%</li>
+      <li>Climax top 後跌破 climax 週低點，或放量跌破 50DMA 且反彈無量</li>
+      <li><b>流動性/處置風險</b>：量縮至無法在 2–3 日內出清、列入處置——想賣賣不掉是 2026-11 台股的真實教訓（巨人傑 11-19/20 警告，屬事後但機制真實）</li>
+      <li><b>槓桿部位</b>：整戶維持率 &lt;150% 主動降融資至零；槓桿 ETF 在 Tier 1 即清空——2x 每日重置在高波動盤整中即使指數持平也損耗（指數 +10% 後 −9.09% 回原點，2x 約 −1.8%）</li></ul>
+      <p class="src">來源：<a href="https://www.mirrormedia.mg/story/20261120-183mon-111529">mirrormedia.mg</a>、<a href="https://www.alphaai.capital/blog/what-is-volatility-decay-in-leveraged-etfs">alphaai.capital</a>（index）</p></div>
+    <div class="card"><h3 style="margin-top:0">減碼而非全出</h3><ul class="plain">
+      <li>論點完好但部位超限：單一股票上限事前訂（一般 5–10%、高信念 10–15%、&gt;20% 即組合被單一公司主宰），超限只砍回上限</li>
+      <li>族群集中超限：AI/半導體合計 &gt; 組合 25–35%（依風險承受事前訂），Tier 1 砍至上限、Tier 2-early 清空進攻桶內的集中部分</li>
+      <li>估值極端但趨勢完好：分段停利（如漲幅翻倍先賣 1/4–1/3），保留核心參與</li>
+      <li>稅務/成本只影響「分幾批」，不應推翻論點失效的全出決定</li></ul>
+      <p class="src">來源：<a href="https://indexes.ai/blog/how-much-of-your-portfolio-should-be-in-one-stock">indexes.ai</a>（index）</p></div>
+    <div class="card"><h3 style="margin-top:0">槓桿 unwind 觸發（寫死，不臨場談判）</h3>
+      <p style="font-size:14.5px;margin:0">組合回撤達事前上限（如 −10%）、或維持率 &lt;150%、或 Tier 1 觸發，三者任一，融資/質押/槓桿 ETF 歸零。重新加槓桿只能在再進場訊號齊備且組合創回撤後新高時，分段恢復。</p></div>
+  </div>
+
+  <h3 class="subh">再進場規則（清倉當天就寫下，避免永久現金拖累）</h3>
+  <p class="sub">滿足任一組先回 1/3 目標水位，兩組 2/3，三組全額。</p>
+  <div class="evi">
+    <article><h3>1. 趨勢修復</h3><p>指數站回 50DMA 且 50DMA 斜率轉上，領先族群（SOX/台積電）站回 50DMA 並創 20 日新高。</p></article>
+    <article><h3>2. Follow-through day</h3><p>修正低點後 rally attempt 第 4–7 日，指數漲 ≥1.25% 且量高於前日；失敗定義為收盤跌破 FTD 當日低點。歷史上約 1/4–1/3 FTD 失敗，故只先回 1/3。</p>
+    <p class="src">來源：<a href="https://thephilosopherinvestor.com/learn/what-is-a-follow-through-day">thephilosopherinvestor.com</a>（index）</p></article>
+    <article><h3>3. 廣度 thrust</h3><p>Zweig 10 日漲家數比由 &lt;0.40 升至 &gt;0.615（10 日內），或 %&gt;200DMA 由 &lt;35% 快速回升至 &gt;50%。</p></article>
+    <article><h3>4. 壓力出清</h3><p>HY OAS 由高點收窄 &gt;100bp 且 VIX 回到 contango（VIX/VIX3M &lt;0.95 持續 5 日）；台股外資連 3 買或賣超收斂至 &lt;100 億元/日、台幣止貶站回突破點、融資餘額自高點去槓桿 &gt;25% 且維持率回升。</p></article>
+    <article><h3>5. 時間/估值分批</h3><p>即使訊號未齊，指數自高點 −25%（台股）/−20%（美股寬基）起，每再跌 5% 回補 1/4 核心桶，避免「等完美訊號」變成永遠空手。年線站回（月末 &gt;10 個月 MA）作最後全額回補錨。</p></article>
+  </div>
+</section>
+
+<section id="methods">
+  <h2><span class="no">04 / METHODS</span>方法逐項查核：規則、領先、誤報、2026 是否亮燈</h2>
+  <p class="sub">「2026/9–10 是否亮燈」以台股 10/06、美股 9/22–10/06 為準；「領先」為一般經驗區間，非保證。用篩選看哪些真的事前亮、哪些只是事後確認。</p>
+  <div class="filters" id="filters">
+    <button type="button" data-f="all" aria-pressed="true">全部</button>
+    <button type="button" data-f="strong" aria-pressed="false">強亮燈</button>
+    <button type="button" data-f="partial" aria-pressed="false">部分亮燈</button>
+    <button type="button" data-f="no" aria-pressed="false">未亮／無法驗證</button>
+    <button type="button" data-f="lag" aria-pressed="false">落後確認</button>
+  </div>
+  <div class="methods" id="methods-list"></div>
+  <div class="cols" style="margin-top:14px">
+    <div class="card"><h3 style="margin-top:0">Faber／10 個月均線的誠實證據</h3>
+      <p style="font-size:14.5px;margin:0">1934–2026/08 測試：年報酬 10.3% vs 買入持有 11.2%，最大回撤 −25.9% vs −50.9%，約 3/4 出場後以更高價回補。結論：買的是回撤保險，不是超額報酬。</p>
+      <p class="src">來源：assetwhisper.com（index）</p></div>
+    <div class="card"><h3 style="margin-top:0">寬度證據的誠實面</h3>
+      <p style="font-size:14.5px;margin:0">「%在 200DMA 上」規則（≥60% 多、≤40% 空）2017 年以來測試，並未在 6 次 ≥10% 跌幅前轉空；空方訊號後 3 個月 SPY 平均反而 +7.0%（重疊樣本）。因此寬度應用作「脆弱度＋停加碼」，必須疊加價格確認才大砍。</p>
+      <p class="src">來源：bearrhythm.com（index）</p></div>
+  </div>
+</section>
+
+<section id="accounts">
+  <h2><span class="no">05 / ACCOUNTS</span>10/6 前後警告風險的人：事前警告 vs 事後故事</h2>
+  <p class="sub">查核範圍 2026-09-01 至 10-08，中英文 X／Threads／Facebook／YouTube／Substack／機構研究。判定標準：有 10-06 前具日期連結、內容具體，才算 verified pre-top warning；只有估值/泡沫泛論為 vague；事後宣稱提前操作、無頂前原連結為 hindsight；搜尋不到具日期原貼為 unverifiable。用法一律是「驗證其清單」，不是跟單。</p>
+  <div class="flag" style="margin:0 0 14px"><b>結論：10-06 前確實有人警告，但沒有人「神準喊出當天是頂、叫大家全清」。</b>可驗證的具體警告：Druckenmiller（9-10/11 砍 AI 至 20%）、Burry（9-12 做空、9-28 改買 put）、Goepfert（9-21/22 廣度僅見於 1929/1999）、Krinsky（9-23 SOX 背離）、GMO（9-24/25 股票供給）、Wilson（9-28 廣度 75%→&lt;50%）、狄驤（9 月初逢高減碼，但仍看好光輝 10 月）。共同主題不是「明天崩盤」，而是廣度崩塌＋領先股背離＋估值/利率/供給脆弱＋聰明錢減碼——與 Tier 2-early 組合完全對應。Hussman/Grantham 是長期估值熊市論，方向對、擇時價值低。</div>
+  <div class="filters" id="acct-filters">
+    <button type="button" data-f="all" aria-pressed="true">全部</button>
+    <button type="button" data-f="verified" aria-pressed="false">事前警告（可驗證）</button>
+    <button type="button" data-f="vague" aria-pressed="false">泛論／催化</button>
+    <button type="button" data-f="post" aria-pressed="false">頂後／事後宣稱</button>
+    <button type="button" data-f="unverifiable" aria-pressed="false">無可驗證頂前警告</button>
+  </div>
+  <div class="accts" id="accts"></div>
+  <div class="flag"><b>明確旗標：</b>旺來、李蜀芳的「提前清空/減碼」目前只有事後彙整或事後受訪說法，無 10-06 前原貼連結，不予計分。股癌 10-07 是頂後、且仍認為多頭未完。搜尋後無可驗證頂前警告者：Liz Ann Sonders（頂後才有具日期廣度警告）、加密胡適（僅短線教學貼＋課程招生）、旺來、@tang952728、巨人傑（11 月警告）、李蜀芳（10-19 事後宣稱）、今周刊籌碼專欄（9–10 月初）、MacroMicro。凡「我早就說了」但拿不出 10-06 前原連結者，一律不得列為逃頂證據。Elliott Wave／Fibonacci 喊頂帳號、M 頭／跳空缺口單圖喊盤、暗池／異常選擇權截圖帳號、保證獲利課程／訊號群：預設為情緒或行銷，除非提供完整事前紀錄與回撤。</div>
+</section>
+
+<section id="people">
+  <h2><span class="no">06 / PEOPLE</span>有方法逃頂的人：證據、誤報成本、可追蹤帳號</h2>
+  <p class="sub">2026-12-13 查核（web index 檢索，非逐頁 live 驗證；社群貼文多為索引摘要，標示自述／未審計）。先講結論：<b>沒有人能可重複地「賣在最高點」。</b>證據最強的是「趨勢破壞後系統性降風險、避開後段大跌」——跨市場趨勢跟隨、10 個月均線／200 日線、絕對動量。代價固定：急跌急彈（2020）與盤整年被洗、牛市落後。估值派方向常對、時點與再進場常錯。</p>
+  <div class="flag" style="margin:0 0 14px"><b>2026-10 這一輪可驗證的「接近逃頂」只有少數有日期的公開紀錄：</b>台股 10/06 盤中高點 49,968.92，到 12/11 收 36,814.39，累計 −26.33%（經濟日報）。旺來 Threads 索引顯示 10 月中清空庫存（自述截圖彙編，未審計）；Goepfert 9/20–21 公開警告廣度極差；Krinsky 8 月中旬提出 8/18–10/11 減風險窗口。趨勢規則本身是「跌破才走」，屬避開後段、不是逃頂——S&amp;P 500 2026-12-04 才跌破 200 日線，遠晚於 10 月高點。</div>
+
+  <h3 class="subh">證據最強的方法（依證據品質排名）</h3>
+  <div class="cols">
+    <div class="card"><ol class="rank">
+      <li><b>跨市場趨勢跟隨（AQR／CTA，配置 10–20%）</b>1880–2016 學術證據＋2008／2022 產業指數；代價是盤整年連續小虧與費用。</li>
+      <li><b>10 個月均線／200 日線 ±2% 通道（Faber／PTJ／台股回測）</b>百年複製＋台股 0050／正二回測；年化輸約 1–2.4 個百分點、76% 翻空買回更貴。</li>
+      <li><b>O'Neil 分布日減碼＋FTD 再進場＋個股 7–8% 停損</b>規則公開數十年、冠軍賽紀錄；無審計訊號績效，假突破 whipsaw、需盯盤。</li>
+      <li><b>絕對動量（Antonacci GEM／Keller FAA 簡化版）</b>2008 有效；書後樣本外落後，2020 急崩吃滿。</li>
+      <li><b>廣度極端＋推力（Goepfert／Deemer／Lowry）作再進場確認，Marks 校準作曝險上限</b>條件機率研究、2026-09 公開警告；樣本小、不能單獨逃頂。</li>
+    </ol></div>
+    <div class="card"><h3 style="margin-top:0">Top 5 追蹤帳號（降風險訊號）</h3>
+      <ol class="rank">
+        <li><b>Jason Goepfert @jasongoepfert（X）</b>英／免費圖表，SentimenTrader 付費；看廣度／情緒極端與歷史機率。衝突：賣訂閱。</li>
+        <li><b>旺來 @wowwow31001（Threads）</b>繁中／免費；台股生命線紀律與實際部位敘事。衝突：自述未審計、選擇性貼文。</li>
+        <li><b>Meb Faber @MebFaber（X）</b>英／免費＋Podcast；趨勢／估值／資產配置。衝突：Cambria ETF 發行商。</li>
+        <li><b>股癌 Gooaye（Podcast）</b>繁中／免費；半導體基本面與槓桿管理。衝突：業配、持股不即時揭露。</li>
+        <li><b>Howard Marks memos（Oaktree 免費訂閱）</b>英／免費；週期校準、防 FOMO。衝突低（不賣訊號）。候補：Krinsky／BTIG，機構付費、媒體轉述時效落後。</li>
+      </ol></div>
+  </div>
+
+  <h3 class="subh">逐人查核</h3>
+  <div class="accts">
+    <article class="acct"><h3>Meb Faber <span class="badge b-green">證據強</span></h3><p class="meta">10 個月均線 · X @MebFaber</p>
+      <p><b>方法：</b>每月底檢查，價格 &gt; 10 個月 SMA 持有，&lt; 則轉國庫券；五資產各 20%。</p>
+      <p><b>證據：</b>原論文 1973–2012 年化 10.48% vs 買進持有 9.92%，最大回撤 −9.54% vs −46.0%。獨立複製 2013–2025 年化 5.05% vs 5.90%（落後），回撤 −5.63% vs −20.66%。1934–2026 單資產複製：10.32% vs 11.19%，回撤 −25.9% vs −50.9%，約 69% 時間在場、三分之二以上出場後以更高價買回。</p>
+      <p><b>誤報成本：</b>長期年化輸約 0.9 個百分點，換回撤約減半——這是保險費，不是超額報酬保證。</p>
+      <p class="src">來源：<a href="https://assetwhisper.com/moving-average-trend-following-sp500/">assetwhisper.com</a> · <a href="https://www.cxoadvisory.com/technical-trading/long-term-outperformance-from-trends-defined-by-moving-averages/">cxoadvisory.com</a>（index）</p></article>
+    <article class="acct"><h3>AQR 趨勢／時間序列動量 <span class="badge b-green">證據最強（學術）</span></h3><p class="meta">67 市場趨勢跟隨 · 機構方法</p>
+      <p><b>方法：</b>67 個市場，1/3/12 個月過去報酬為正做多、為負做空，波動率調整部位。</p>
+      <p><b>證據：</b>Hurst/Ooi/Pedersen（2017）1880–2016 每十年皆正報酬；扣成本與 2/20 費用後超額約 7.3%/年、Sharpe 0.76；60/40 十大回撤中八次賺錢。弱點：1987 式急崩來不及反應，自身最大回撤 −24.7%（1947–48）。2022 SG Trend 指數 +27.35%、Barclay CTA 2008 +13.9%（產業指數，非單一基金審計）。</p>
+      <p><b>散戶套用：</b>配置 10–20% 管理期貨／趨勢 ETF 作危機對沖（費用、稅務、台灣可得性需另查），或只借用「多市場、波動調整」原則。</p>
+      <p class="src">來源：<a href="https://alphaarchitect.com/time-series-momentum-aka-trend-following-the-historical-evidence/">alphaarchitect.com</a>（index）</p></article>
+    <article class="acct"><h3>Paul Tudor Jones</h3><p class="meta">200 日線試金石 · 無個人訊號帳號</p>
+      <p><b>方法：</b>跌破 200 日均線就出場／降風險；不攤平虧損；只做約 5:1 賠率機會；單月虧損上限約 10%（自述）。</p>
+      <p><b>證據：</b>1987 年主基金報導 +125.9%（10 月 +62%）；2008 年旗艦 −4.9%。<b>無公開審計序列</b>，皆為報導數字。2026-10 無公開紀錄證明逃頂；其規則屬避後段。</p>
+      <p class="src">來源：<a href="https://chian.io/projects/paul-tudor-jones/concepts/two-hundred-day-rule">chian.io</a>（index）</p></article>
+    <article class="acct"><h3>Stanley Druckenmiller</h3><p class="meta">流動性＋不對稱賠率 · 不可複製</p>
+      <p><b>證據：</b>Duquesne 1981–2010 報導約 +30%/年、無虧損年、2008 約 +11%（報導數字、非公開審計）。反例：2000-03 明知科技泡沫仍買入約 60 億美元、六週虧約 30 億美元。</p>
+      <p><b>結論：</b>學「部位大小由賠率決定、錯了立刻走」，不要學「猜頂」。非機械規則，散戶無法複製。</p>
+      <p class="src">來源：<a href="https://tradingprimer.com/wisdom/stanley-druckenmiller">tradingprimer.com</a>（index）</p></article>
+    <article class="acct"><h3>William O'Neil／IBD</h3><p class="meta">分布日＋Follow-Through Day · 付費訂閱</p>
+      <p><b>方法：</b>Distribution Day＝指數跌 &gt;0.2% 且量增；4–5 週累積 5–6 個→減碼停買。FTD＝反彈第 4 天起指數大漲量增→確認新升勢再進場。個股停損 7–8%。</p>
+      <p><b>證據：</b>規則公開數十年、IBD 每日公布市場狀態，但<b>無公開審計的「照訊號操作」績效</b>；FTD 失敗是常態。它是少數同時給「減碼」與「再進場」定義的系統——多數逃頂派缺後者。</p>
+      <p class="src">來源：<a href="https://trade2swing.com/mr-market-distribution">trade2swing.com</a>（index）</p></article>
+    <article class="acct"><h3>Mark Minervini／Dan Zanger</h3><p class="meta">成長股趨勢模板 · 課程漏斗警示</p>
+      <p><b>Minervini：</b>Trend Template 八條件只買 Stage 2；停損 ≤10%、平均 5–6%；每筆風險 1.25–2.5% 帳戶。2021 美國投資冠軍賽 +334.8%（主辦方確認）；無審計基金紀錄。Private Access 年費 5,988 美元——<b>方法可學、訂閱慎買</b>。</p>
+      <p><b>Zanger：</b>突破買入、失敗即賣、跌破 10/21 日線賣；1998–99 紀錄經 Fortune 查核，之後自述為主。</p>
+      <p><b>共同成本：</b>盤整／假突破年連續小停損（whipsaw），只適合每日盯盤、嚴格執行者。</p>
+      <p class="src">來源：<a href="https://therighttrader.com/learn/trading-strategies/minervini-trend-template">therighttrader.com</a>（index）</p></article>
+    <article class="acct"><h3>Gary Antonacci（雙動量 GEM）</h3><p class="meta">絕對動量 · 慢熊有效、急崩無效</p>
+      <p><b>方法：</b>每月比較美股／海外股 12 個月報酬，較強者若 &gt; 國庫券則持有，否則轉債券。</p>
+      <p><b>證據（兩面）：</b>2008 年 −2.4% vs SPY −36.8%（複製）；但 2015–2026 年化約 7.0% vs SPY 13.7%，2020 急崩吃滿約 −33.7% 回撤、2022 −16~17% 幾乎沒躲。參數越複雜（Keller FAA）越不可信。</p>
+      <p class="src">來源：<a href="https://conf-zone.com/en/strategy/dual-momentum">conf-zone.com</a>（index）</p></article>
+    <article class="acct"><h3>Andreas Clenow</h3><p class="meta">動量排名＋指數濾網</p>
+      <p><b>方法：</b>90 日指數迴歸斜率×R² 排名選股；指數低於 200 日線不新買；跌出前 20% 或跌破 100 日線賣出；ATR 部位 sizing。</p>
+      <p><b>證據：</b>書中回測 1999–2014 年化 &gt;12% vs 指數約 5%、回撤 −24% vs −55%（作者回測，未審計）。適用台股個股衛星部位汰弱留強。</p>
+      <p class="src">來源：<a href="https://synapsetrading.com/stocks-on-the-move-summary/">synapsetrading.com</a>（index）</p></article>
+    <article class="acct"><h3>Jason Goepfert／SentimenTrader <span class="badge b-green">2026 紀錄佳</span></h3><p class="meta">情緒＋廣度極端 · X @jasongoepfert</p>
+      <p><b>2026 紀錄：</b>9/20–21 發文：S&amp;P 漲 ≥1% 至距新高 1% 內、但新低家數多於新高，近百年僅 1929-07-23 與 1999-12-21 兩次；類似參與度下未來一年上漲機率僅 16%（83 個樣本）。高點前約兩週的公開警告。</p>
+      <p><b>再進場面：</b>breadth thrust 研究顯示多重 thrust 後一年罕見虧損。長期訊號績效無公開審計序列。</p>
+      <p class="src">來源：<a href="https://www.webull.com/news/15620866108032000">webull.com</a>（index）</p></article>
+    <article class="acct"><h3>Jonathan Krinsky／BTIG <span class="badge b-green">2026 紀錄佳</span></h3><p class="meta">廣度戰術判讀 · 機構付費</p>
+      <p><b>2026 紀錄：</b>8 月中旬公開「非常適合減風險／避險」，窗口 8/18–10/11；12/10 報告指廣度未洗淨（低點時仍 &gt;40% 股票在 50 日線上，歷史上跌 &gt;10% 後見底時該比例未曾 &gt;17%）。</p>
+      <p><b>限制：</b>無公開審計訊號績效；散戶只能看媒體轉述，時效落後。</p>
+      <p class="src">來源：<a href="https://www.cannontrading.com/tools/daily-updates/uploads/briefing-aug18-2026-readers-web-v2.html">cannontrading.com</a>（index）</p></article>
+    <article class="acct"><h3>旺來 @wowwow31001 <span class="badge b-amber">自述未審計</span></h3><p class="meta">Threads · 繁中免費</p>
+      <p><b>方法：</b>200 日線「生命線」＋防守燈概念；<b>「防守燈」確切門檻未能在索引中獨立驗證</b>，勿臆測參數。</p>
+      <p><b>2026 紀錄：</b>11/21 貼文彙編 10 月貼文：10/15 說明選擇不賭、再次清空庫存（附零持股截圖），當時在歷史新高附近；10/5 已提及氣氛緊張、幾乎賣掉槓桿庫存。台股高點 10/6、其清空在 10 月中——屬「接近逃頂後避開後段」，非賣在最高點。未找到 2022/2020/2018 可驗證紀錄或審計績效，證據等級＝單次事件自述。</p>
+      <p class="src">來源：<a href="https://www.threads.com/@wowwow31001/post/DgAVY4-kq3l">threads.com</a>（index 摘要）</p></article>
+    <article class="acct"><h3>股癌（謝孟恭）</h3><p class="meta">Podcast《Gooaye 股癌》· 繁中免費</p>
+      <p><b>方法：</b>基本面（EPS／供應鏈）＋汰弱留強＋高檔降槓桿／留現金＋trading stop；明確反對摸頭預測：「不要試圖當先知去摸頭」。EP703（約 2026-10）談指數創新高後震盪、減槓桿、現金緩衝。</p>
+      <p><b>證據：</b>無公開審計績效；價值在產業判讀與部位心態，不是訊號。</p>
+      <p class="src">來源：<a href="https://podwise.ai/zh-tw/episodes/9069172">podwise.ai</a>（index，AI 摘要）</p></article>
+    <article class="acct"><h3>林成蔭</h3><p class="meta">部位階梯法</p>
+      <p><b>方法：</b>部位階梯 1/3/7/9 成（不留 5 成，強迫表態）、永遠留 1 成現金與 1 成股票；個股跌破成本 20% 必須行動。2008 年總統就職後降至 1 成避開金融海嘯（2010 年財訊報導，自述）。近年公開紀錄未驗證；階梯部位法本身可借用。</p>
+      <p class="src">來源：<a href="https://www.wealth.com.tw/articles/575a2888-70e3-4430-bf52-dfeb3400d490">wealth.com.tw</a>（index）</p></article>
+    <article class="acct"><h3>Howard Marks</h3><p class="meta">週期校準 · Oaktree memos 免費</p>
+      <p><b>方法：</b>不預測、校準——依估值與情緒在攻守光譜上調曝險；明確拒絕「get out」式喊話（2017 memo）。價值在校準曝險而非訊號；Oaktree 績效非公開審計。</p>
+      <p class="src">來源：<a href="https://investorscraft.com/knowledge/howard-marks">investorscraft.com</a>（index）</p></article>
+    <article class="acct"><h3>Jeremy Grantham／John Hussman <span class="badge b-red">不可跟倉位</span></h3><p class="meta">估值派 · 方向常對、時點常錯</p>
+      <p><b>Grantham：</b>2000、2007 前警告有名；但 2005 年 7 年預測美股 −1%/年 vs 實際約 +3~4%。當「估值溫度計」可以，當逃頂訊號不行（可早數年）。</p>
+      <p><b>Hussman：</b>HSGFX 2000–2010 年化 +8.33% vs S&amp;P −1.67%（避險成功）；但 2016–2025 累計 −20.2% vs SPY +294.7%。教科書級「避開大跌、輸掉複利」；評論可讀、配置不可跟。</p>
+      <p class="src">來源：<a href="https://spxarena.com/investors/hussman/">spxarena.com</a>（index）</p></article>
+    <article class="acct"><h3>Ray Dalio／全天候 <span class="badge b-amber">2022 被打穿</span></h3><p class="meta">風險平價分散 · 無逃頂規則</p>
+      <p><b>證據：</b>2008 散戶版回測約 +3.1%（股 −37%）；2022 約 −19.2%，與股票幾乎同跌、差於 60/40 的 −16.9%。股債相關由負轉正是破口。台灣投資者應以短債／現金＋趨勢對沖取代長債避險假設。</p>
+      <p class="src">來源：<a href="https://www.edgeandnoise.com/p/ray-dalio-all-weather-portfolio-backtest">edgeandnoise.com</a>（index）</p></article>
+    <article class="acct"><h3>巨人傑</h3><p class="meta">當沖 · 不是逃頂系統</p>
+      <p>量能與周轉率決定是否出手；進場理由消失就停損。2022 年成交量降至約 1,000 億、自述正報酬（媒體報導、非審計）。是「盤不動就休息」的參與度管理，散戶難以複製其速度與規模。</p>
+      <p class="src">來源：<a href="https://www.wealth.com.tw/articles/a87841ff-67a7-45df-8062-954327fe3013">wealth.com.tw</a>（index）</p></article>
+    <article class="acct"><h3>加密胡適 <span class="badge b-red">避免</span></h3><p class="meta">課程漏斗</p>
+      <p>索引呈現：付費課程／家教班、以學員對話與 100 倍槓桿獲利截圖作見證行銷、宣稱能可靠抓頂。無可驗證跨週期紀錄。判準：賣「抓頂能力」＋槓桿見證＋無再進場／虧損紀錄＝課程漏斗。</p>
+      <p class="src">來源：facebook.com（index）</p></article>
+  </div>
+
+  <h3 class="subh">台股 200 日線本土回測（方法證據，非個人）</h3>
+  <div class="evi">
+    <article><p>JJ 線索：1999–2026 共 25 次跌破 200 日線下方 2% 翻空，19 次買回更貴（平均約 +5%）、6 次避開大跌（平均少付 16.6%）——<b>網友自算、未獨立重算</b>。FinLab 回測（2014-10–2026-10，樣本內）：台股正二 200MA ±2% 通道最大回撤 −37.2% vs 死抱 −55.1%，年化 33.2% vs 35.6%；2022 通道 −13.7% vs 死抱 −36.4%；大漲年明顯落後。Stockapy（經 WiWi 引用）：0050 含息 200 日線 ±2% 年化 11.4% vs 買進持有 12.8%，回撤 −24.4% vs −54.9%；2008 策略 −5.4% vs −41.3%。</p>
+    <p class="src">來源：<a href="https://studio.finlab.finance/reports/3ab7211f-0076-40d5-8895-4eacb043f96d?share=32872240-e163-4729-978e-6a4ac5dfe56f">studio.finlab.finance</a> · <a href="https://www.threads.com/@jj.investnote/post/DfvigTQkjI2">threads.com/@jj.investnote</a>（index）</p></article>
+  </div>
+
+  <h3 class="subh">台灣半導體集中投資者：具體套用（範例框架，非個人建議）</h3>
+  <div class="card"><ul class="plain" style="margin:0">
+    <li><b>分層：</b>核心（0050／全球分散）用慢規則；衛星（台積電／半導體個股、槓桿 ETF）用快規則。單一產業 &gt;50% 時，趨勢訊號權重加倍。</li>
+    <li><b>慢規則（核心）：</b>每月底檢查加權指數與 0050 是否 &gt;10 個月均線；跌破→核心股票部位降至 30–50%，轉短債／現金；站回→恢復。預期代價：年化輸 1 個百分點上下、回撤約減半。</li>
+    <li><b>快規則（衛星／槓桿）：</b>指數收盤 &lt;200 日線×0.98→槓桿與衛星降至零或一半；&gt;200 日線×1.02→才恢復。台股回測顯示此通道 2022 把正二虧損由 −36% 壓到 −14%，但大漲年落後 20 點以上。</li>
+    <li><b>分布日警戒：</b>加權指數 25 個交易日內 ≥5 個「跌 &gt;0.2% 且量增」→停買、衛星減三成、停損收緊至 50 日線。</li>
+    <li><b>個股停損：</b>買入前寫死停損（7–10% 或跌破 100/200 日線孰先）；每筆風險 ≤帳戶 1–2%。</li>
+    <li><b>再進場（最重要）：</b>三選一事先寫死——(a) 站回 200 日線 +2%；(b) FTD；(c) 廣度推力（10 日上漲家數 &gt;1.97×下跌家數）。分兩批進（先 50%）。</li>
+    <li><b>部位階梯：</b>借林成蔭 9/7/3/1 成階梯對應「趨勢多頭／承壓／跌破年線／廣度洗淨前」，永遠留 ≥10% 現金。</li>
+    <li><b>2026-10 教訓：</b>高點當下廣度已背離（指數新高但新低家數&gt;新高家數）→先降槓桿，不必等跌破年線；但要有心理準備：這類警戒多數年份是誤報。</li>
+  </ul></div>
+
+  <div class="flag"><b>明確避免：</b>加密胡適式課程漏斗（抓頂宣稱＋槓桿見證＋無虧損紀錄）；Hussman／Grantham 當配置訊號（可讀分析，不可跟倉位）；El-Erian 式總經喊話跟單（CXO 統計 2022 年起 14 次喊話僅 36% 正確）；Minervini／Zanger 高價訂閱（學書中規則即可）；任何「事後貼對帳單、事前無日期紀錄」的逃頂敘事；任何無再進場規則的 permabear。<b>未驗證：</b>旺來防守燈定義與跨週期紀錄、PTJ／Druckenmiller／Minervini／巨人傑／股癌審計績效、Krinsky／Goepfert 長期訊號績效；全部來源為 index 摘要，未逐頁 live 開啟。</div>
+</section>
+
+
+<section id="bothways">
+  <h2><span class="no">07 / BOTH WAYS</span>台灣股市網紅，真的有人多空天天賺嗎？</h2>
+  <p class="sub">2026-12-13 調查。除註明 verified live 外，來源皆為搜尋索引／頁面文字（index），未登入任何帳號、未取得任何人的券商後台或稅務資料。<b>所有對帳單截圖在本調查中都無法獨立驗證真偽</b>，只能評估一致性、規模合理性與是否有第三方佐證。</p>
+  <div class="flag" style="margin:0 0 14px"><b>直接回答：沒有。</b>找不到任何一位台灣網紅，有可查證證據證明他「每天」在多頭與空頭都賺錢。最接近的是巨人傑：有多年、規模極大、跨媒體一致的當沖紀錄自述與對帳單，2022 年熊市自述仍為正報酬；但他本人明說從不自稱「穩定獲利」，且在 2026 年 10–11 月崩跌中公開自承回檔虧損——連他都不是天天賺。背景：台股 2026-10-06 盤中高點 49,968.92 點，至 2026-12-11 收 36,814.39 點，累計 −26.33%（聯合新聞網，index）；這波下跌中巨人傑自承回檔、股癌自承單週回十幾%、旺來自承 10 月中清空庫存，沒有一位宣稱天天賺錢。</div>
+  <p class="src" style="margin-bottom:16px">來源：<a href="https://udn.com/news/story/7251/9934810?list_ch2_index">udn.com</a>（index）</p>
+
+  <div class="cols">
+    <div class="card"><h3 style="margin-top:0">(a) 有多年獲利跡象、同時發文者</h3><p style="font-size:14.5px;margin:0">巨人傑（證據最強，但仍非第三方審計）、MarginCall（PTT，2021 年後公開紀錄稀疏）。</p></div>
+    <div class="card"><h3 style="margin-top:0">(b) 只有自稱獲利者</h3><p style="font-size:14.5px;margin:0">多數 Threads／Dcard 每日損益截圖帳號、少年股神群體（其中多人已爆倉）。</p></div>
+    <div class="card"><h3 style="margin-top:0">(c) 真實收入主要是教學／媒體者</h3><p style="font-size:14.5px;margin:0">權證小哥（課程＋軟體漏斗完整）、股癌（廣告，非課程）、林成蔭（書＋學堂＋顧問背景）。其餘波段做多型（股癌、旺來、林成蔭）空頭靠抱現金／減碼，而非放空賺錢。</p></div>
+  </div>
+
+  <h3 class="subh">候選人逐一查核</h3>
+  <div class="accts">
+    <article class="acct"><h3>巨人傑（@bigmanj87）<span class="badge b-green">證據最強</span></h3><p class="meta">現股當沖為主，輔以台指、選擇權、海期、股期與量化團隊</p>
+      <p><b>空頭賺法：</b>賺波動與流動性，不是方向預測——自述「多頭和空頭對我來說沒有太大的差異……重點是盤會動就好」（財訊，2023-01-06，index）。2022 年成交量自述約 1,000 億元，遠低於 2021 年約 3,000 億元，「大部分時間是休息居多」。</p>
+      <p><b>證據：</b>2021-06 自述單月成交 615 億元、獲利約 +4,348 萬元；2021-07 成交 850 億元、繳稅 6,400 萬元、獲利約 +7,060 萬元（今周刊轉載其臉書，2021-08-05，index）；2021 全年自述成交近 3,000 億元、證交稅約 2 億元（東森財經，index）。稅額與成交量算術上互相吻合（當沖稅率 0.15% × 賣出額），是間接一致性證據，但<b>不是第三方審計</b>。他本人明說：「從來不覺得我可以有什麼叫『穩定獲利』的能力……如果看到一個人一直把『自己穩定獲利』掛在嘴邊，他肯定一點都不穩（尤其主打『穩定獲利』來開課的，他肯定是在指學費的部分）」。</p>
+      <p><b>2022 熊市：</b>自述仍正報酬，另靠美元部位匯差獲利（財訊，index）——屬自述，無對帳單公開查證。</p>
+      <p><b>2026-10 崩跌：</b>2026-11-22 Threads 自承虧損、回檔金額「可能超過網路上畢業文加總」（Threads，index）。<b>這直接否定「天天賺」。</b></p>
+      <p><b>收入拆分：</b>查無其開課／賣訊號／訂閱的公開紀錄（index）；可查證收入即交易本身。2026-04 曬出台積電 88 張、約 15–16 億元買進對帳單（PTT 轉載新聞，2026-04-28，index）——證明的是資金規模，不是當日獲利。</p>
+      <p><b>可複製性：極低。</b>2022 年每月付中華電信網路費 30 萬元拚速度（財訊，index），有 IT 團隊、券商額度與退佣條件，散戶無法複製其成本結構。</p>
+      <p class="src">來源：<a href="https://www.businesstoday.com.tw/article/category/183008/post/202108020039/">businesstoday.com.tw</a> · <a href="https://fnc.ebc.net.tw/fncnews/stock/145258">fnc.ebc.net.tw</a> · <a href="https://www.wealth.com.tw/articles/a87841ff-67a7-45df-8062-954327fe3013">wealth.com.tw</a> · <a href="https://www.threads.com/@bigmanj87/post/DgDDnPDHyia">threads.com</a>（index）</p></article>
+
+    <article class="acct"><h3>MarginCall（PTT 股板）<span class="badge b-amber">紀錄停在多頭期</span></h3><p class="meta">當沖高手，雙向操作</p>
+      <p>28 歲 PTT 當沖高手，自述不到六年把 50 萬滾到 2,000 萬，2021 年曾 3 小時賺 112 萬元（風傳媒，2021-06-21，index）；PTT 自述 2017 年轉現股當沖、2019 年單日額度提高到 6,000 萬元，並貼台指對帳單（PTT，2021-01-27，index）。風格為日內波段、看 OTC 情緒與族群連動。</p>
+      <p><b>問題：</b>公開紀錄集中在 2017–2021 多頭與當沖降稅紅利期；2022 熊市與 2026 崩跌期間查無完整績效。證據等級中上（多年年報文、社群可交叉比對），但仍非審計，「現在是否還賺」無法查證。</p>
+      <p class="src">來源：<a href="https://www.storm.mg/lifestyle/3722603">storm.mg</a>（index）</p></article>
+
+    <article class="acct"><h3>旺來 @wowwow31001</h3><p class="meta">波段趨勢（生命線），空頭靠清空</p>
+      <p>以「生命線」判讀趨勢的波段做多；講座內容整理頁顯示方法論含籌碼、基本面、族群與事後對帳（wowwow3100-ctrl.github.io，index）。不是當沖、不是放空型。2026-10 中在歷史高點附近清空庫存、抱現金等待（Threads，2026-11-21 轉述其 10-15 貼文，index）——這是避險，不是空頭賺錢。</p>
+      <p><b>證據：</b>有事前／事後公開對帳的習慣，例如 2026-06-21 回顧兩週四檔個股漲跌並自問「程式回頭驗證這五年的高勝率，是不是真的」（Threads，index）。但無券商對帳單、無完整損益序列，勝率宣稱無法查證。有講座（215 頁講義，index），<b>課程價格查不到</b>；無法拆分交易 vs 教學收入。</p>
+      <p class="src">來源：<a href="https://www.threads.com/@wowwow31001/post/DgAVY4-kq3l">threads.com</a> · <a href="https://wowwow3100-ctrl.github.io/stock-sea/">wowwow3100-ctrl.github.io</a>（index）</p></article>
+
+    <article class="acct"><h3>股癌（謝孟恭）</h3><p class="meta">波段做多＋現金防守，收入是廣告</p>
+      <p>台股／美股波段做多，明說不轉向放空，空頭靠提高現金、降低曝險（EP715 筆記，2026-11-18，index）。不曬對帳單，只口頭報告績效區間，且會報告虧損：2026-11 美股報酬率降至 20% 以下（index）；2026-12-12 EP722 自述單日回檔金額約等於其全部收入（廣告＋小生意）5–8 年（方格子逐字稿，index）。「報告虧損」提高可信度，但績效數字仍屬自述、無第三方查證。</p>
+      <p><b>收入拆分：</b>可查證的是廣告——早期每月約 80 萬元（INSIDE，index），2021 年單集口播約 40 萬元、一年翻近 40 倍（天下雜誌，index）。查無其賣課程／訊號。他是媒體人兼投資人，不是多空雙賺交易員。</p>
+      <p class="src">來源：<a href="https://digitalgarden-five-azure.vercel.app/gooaye-notes/ep715/">digitalgarden-five-azure.vercel.app</a> · <a href="https://vocus.cc/article/6b1d6726fd897800016bc35c">vocus.cc</a> · <a href="https://www.inside.com.tw/feature/podcast/20500-ways-podcasters-can-profit">inside.com.tw</a> · <a href="https://www.cw.com.tw/article/5115053">cw.com.tw</a>（index）</p></article>
+
+    <article class="acct"><h3>林成蔭</h3><p class="meta">長線高殖利率，非短線交易員</p>
+      <p>核心持股高現金殖利率（&gt;5%）＋成長衛星持股，長線布局；早年融資當沖曾一天賠光約 50 萬元本錢（今周刊，2012-02-09，index）。經歷可查證——萬寶投顧執行副總、新光投信協理、政府四大基金代操經理人（今周刊 2012；ACCUPASS 2019 課程頁載「持有證券分析師等金融專業資格證照」，index）。但個人帳戶多年績效無公開對帳單，2012 年報導的「八位數操作規模」屬媒體轉述。收入為書、財子學堂、講座（2019 年課程 NT$4,588，index）。屬 (c) 教學／顧問型，與「天天賺」無關。</p>
+      <p class="src">來源：<a href="https://www.businesstoday.com.tw/article/category/80402/post/201202090010/">businesstoday.com.tw</a> · <a href="https://www.accupass.com/event/1910031033081187260616">accupass.com</a>（index）</p></article>
+
+    <article class="acct"><h3>權證小哥 <span class="badge b-red">可查證收入是教學</span></h3><p class="meta">權證／籌碼／套利教學，課程漏斗完整</p>
+      <p>權證認購為主（跟主力分點）、股票期貨、除權息與各類套利（可轉債、借券、股期價差）課程（CMoney 課程頁，index）。CMoney 行銷頁宣稱「歸零 3 次賠 200 萬、七個月以 10 萬賺到千萬」（verified live，2026-12-13 讀取課程頁）——這是課程文案，無對帳單序列、無第三方查證。公開的「對帳單」多為單筆獲利案例與學員見證（CMoney，index），屬選擇性揭露：只貼賺的、不貼完整損益，無法排除刪文與倖存者偏差。</p>
+      <p><b>收入拆分：</b>課程可查證——股期實戰班課後影音 NT$3,888（原價 6,000，verified live）；其他場次 NT$2,888–3,688 並搭贈軟體試用（CMoney，index）。另有付費文章／軟體訂閱漏斗。交易收入無可查證數字。屬典型 (c)：<b>可查證的收入是教學，交易獲利是宣稱</b>。</p>
+      <p class="src">來源：<a href="https://appsite.cmoney.tw/classes/classdetail/1833">appsite.cmoney.tw</a>（verified live 2026-12-13）· <a href="https://cmnews.com.tw/article/warrant-e0e7aea0-5444-11e9-af54-8ec689040f85">cmnews.com.tw</a>（index）</p></article>
+
+    <article class="acct"><h3>少年股神群體 <span class="badge b-red">反例：空頭爆倉</span></h3><p class="meta">槓桿多頭贏家</p>
+      <p>2025-04 川普關稅股災，靠台積電選擇權累積九位數身價的「小龍哥」等少年股神因滿倉槓桿、無避險而破產出局（財訊／民視，2025-04-24，index）。另有當沖客自述 2021 年身價 3,800 萬、32 歲賣房破產（今周刊，2026-04-17，index）。這群人的「多頭天天賺」是真實的槓桿放大，空頭一次歸零——證明方向性槓桿 ≠ 多空雙賺能力。</p>
+      <p class="src">來源：<a href="https://sport.ftvnews.com.tw/news/detail/2025424W0448">sport.ftvnews.com.tw</a> · <a href="https://www.businesstoday.com.tw/article/category/192008/post/202604150070/">businesstoday.com.tw</a>（index）</p></article>
+
+    <article class="acct"><h3>匿名每日損益帳號／其他類型 <span class="badge b-red">截圖證據價值接近零</span></h3><p class="meta">Threads／Dcard 曬單、選擇權賣方、套利型</p>
+      <p>2026-06 Threads 出現月賺 429 萬元假對帳單，股票名稱與代號對不上（「蜜望寶」5426 不存在），下方還有共犯帳號吹捧（三立新聞，2026-06-09，index）。截圖可修圖、可只貼賺的、可刪賠的文、可多帳號對沖後只曬贏的那個。</p>
+      <p><b>選擇權賣方：</b>邏輯上是「多數日子小賺、崩跌日大賠」的負偏態策略，2026-10 這種 −26% 修正正是其尾部風險；查無具名網紅公開完整多年損益（含尾部虧損）供查證。<b>可轉債／套利：</b>回測研究顯示台灣 CB 折價／賣回策略優勢薄、需分散與耐心，槓桿化（CBAS）後大機率歸零（research.investmquest.com，資料截至 2026-08-14，index）；報酬低頻、非「天天賺」，且真正做的人通常不賣訊號。<b>「沖沖沖」：</b>搜尋未找到可辨識的同名台灣交易者帳號，無法查證（index）。</p>
+      <p class="src">來源：<a href="https://www.setn.com/news/1852853">setn.com</a> · <a href="https://research.investmquest.com/backtest/tw_cb/">research.investmquest.com</a>（index）</p></article>
+  </div>
+
+  <h3 class="subh">基準率：當沖到底多少人賺錢（台灣證交所全市場資料研究）</h3>
+  <div class="evi">
+    <article><p>Barber、Lee、Liu、Odean（2004，1995–1999 年證交所完整交易資料）：典型六個月期間，<b>超過八成當沖者虧錢</b>；重度當沖者毛利不足以覆蓋交易成本；但過去績效最強的一小群人買賣價差達每日 62 個基點、足以覆蓋成本——證明「極少數人有持續能力」與「絕大多數人賠錢」同時為真。</p>
+    <p class="src">來源：<a href="https://faculty.haas.berkeley.edu/odean/papers/Day%20Traders/Day%20Trade%20040330.pdf">faculty.haas.berkeley.edu</a>（index）</p></article>
+    <article><p>Barber 等（2020，《Review of Asset Pricing Studies》，1992–2006 年資料）：<b>97% 當沖者未來可能虧損</b>；74% 當沖成交量來自有虧損紀錄者；只有最有經驗且過去獲利者（平均任一天活躍當沖者中 &lt;3%）能可預測地取得正淨報酬。注意：此為 2014 年雙向當沖開放前的資料，97% 是模型預測而非現行官方勝率，不可直接套用到 2026 年，但方向（費後優勢極稀少）與後續研究一致；同系列研究估計能持續取得正異常報酬者 &lt;1%（index 整理）。</p>
+    <p class="src">來源：<a href="https://academic.oup.com/raps/article/10/1/61/5545095">academic.oup.com</a>（index）</p></article>
+    <article><h3>為何「天天賺」近乎不可能</h3>
+      <ul class="plain" style="margin:0">
+        <li><b>成本牆：</b>現股當沖賣出稅 0.15%（減半至 2027 年底）加雙邊手續費，一次來回名目成本約 0.435%（以 0.1425% 手續費計，index 整理），毛價差必須先贏過這道牆；當沖稅減半至 2027-12-31，期滿若未延長回到 0.3%，成本牆直接墊高。</li>
+        <li><b>零和加成本：</b>當沖者整體毛利來自彼此與其他交易者，扣成本後整體為負。</li>
+        <li><b>波動不每天給機會：</b>量縮日（如 2022 年）連巨人傑都選擇休息。</li>
+        <li><b>尾部事件與做空制度風險：</b>先賣後買當沖未回補產生券差，券商強制借券、次日強制買回，借券費率上限為收盤價 7%（index 整理）。實例：2026-12-03 放空穎崴 4 張遇漲停鎖死無法回補，價差 178.7 萬＋借券費 72.1 萬，兩天賠 250.8 萬元（TVBS，2026-12-06，index）。融券另有券源不足、強制回補（股東會／除權息前）問題。</li>
+        <li><b>資金與速度：</b>巨人傑單日成交數十億元、MarginCall 額度 6,000 萬元；散戶 499 萬元以下額度與退佣條件完全不同，成本結構不可比。逐筆交易後是軍備競賽，巨人傑網路費月付 30 萬元（財訊 2023，index）。</li>
+      </ul>
+      <p class="src">來源：<a href="https://news.tvbs.com.tw/money/4061562">news.tvbs.com.tw</a>（index）</p></article>
+  </div>
+
+  <h3 class="subh">Top 5（依證據品質，非依獲利宣稱）</h3>
+  <div class="card"><ol class="rank">
+    <li><b>巨人傑</b>多年對帳單＋稅額一致性、跨媒體、2022 自述正報酬、不賣課。Caveat：無第三方審計；2026 崩跌自承虧損，非天天賺。</li>
+    <li><b>MarginCall</b>PTT 多年年報文、社群交叉比對。Caveat：紀錄集中 2017–2021，近況無法查證。</li>
+    <li><b>股癌</b>會公開報告虧損與現金防守，收入來源透明（廣告）。Caveat：無對帳單；做多型，空頭不賺錢只少賠。</li>
+    <li><b>林成蔭</b>機構經歷與資格可查證。Caveat：個人績效無公開紀錄；長線型，與題目無關。</li>
+    <li><b>旺來</b>事前／事後公開對帳、2026-10 清空可驗證方向。Caveat：無損益序列；有講座、價格與收入拆分不明。</li>
+  </ol>
+  <p style="font-size:14.5px;margin:12px 0 0">權證小哥未入榜：可查證收入是課程／軟體，交易證據為選擇性案例，屬 (c) 類。</p></div>
+
+  <h3 class="subh">紅旗清單與法規面</h3>
+  <div class="cols">
+    <div class="card"><ul class="plain" style="margin:0">
+      <li>主打「穩定獲利」「天天賺」「保證獲利」開課——巨人傑本人點名這種人穩的是學費。</li>
+      <li>只曬獲利截圖、無完整損益序列、無虧損日；截圖可修圖（2026-06 假對帳單實例）。</li>
+      <li>私訊／LINE 群帶單、代操、要求匯款到個人帳戶或下載不明 App——冒名詐騙標準流程。</li>
+      <li>課程漏斗：免費直播 → 低價課（NT$2,888–3,888）→ 軟體訂閱 → 進階班；學員見證只挑贏家（倖存者偏差）。</li>
+      <li>槓桿少年股神式宣稱（選擇權／股期數十倍）且無避險說明——2025、2026 兩波股災已多次示範歸零。</li>
+      <li>無法回答「2022 年與 2026 年 10 月你賠多少」的人，其多空雙賺宣稱不值得採信。</li>
+    </ul></div>
+    <div class="card"><h3 style="margin-top:0">法規</h3>
+      <p style="font-size:14.5px;margin:0">無投顧許可而收費提供特定標的建議，涉《證券投資信託及顧問法》第 4 條定義、第 107 條刑責（五年以下有期徒刑、併科 100 萬至 5,000 萬元罰金，2026-11 查，opop.tw 整理，index）。免費分享方法論與收費報牌是兩回事。詐團偽造金管會投顧執照、冒名財經名人開 LINE 群與假 App 已成常態，金管會設有示警／白名單查詢（Business Insider Taiwan，2024-06-07，index）。<b>任何用名人照片私訊帶單的帳號，預設是冒名詐騙。</b>本調查候選人中，林成蔭具分析師資格背景（index）；其餘人查無公開投顧執照資訊，也查無金管會對其個人的處分紀錄（「查無」不等於「沒有」，僅為公開搜尋結果）。</p>
+      <p class="src">來源：<a href="https://opop.tw/financial-influencer-regulations/">opop.tw</a> · <a href="https://www.businessinsider.tw/article/1108">businessinsider.tw</a>（index）</p></div>
+  </div>
+
+  <div class="openq" style="margin-top:14px"><b>本章無法驗證：</b><ul class="plain" style="margin:8px 0 0">
+    <li>所有人的對帳單真偽、稅務紀錄、完整損益序列：無第三方審計公開資料，截圖一律無法獨立驗證。</li>
+    <li>旺來講座價格與收入拆分；巨人傑／股癌／林成蔭交易與媒體／教學收入的精確比例。</li>
+    <li>「沖沖沖」身分；具名選擇權賣方／期貨當沖網紅的多年完整績效。</li>
+    <li>各候選人是否持有投顧執照、是否有未公開的金管會處分：僅能說公開搜尋查無。</li>
+    <li>MarginCall 2022 年後績效。</li>
+  </ul></div>
+</section>
+
+<section id="rank">
+  <h2><span class="no">08 / SHORTLIST</span>排名短名單</h2>
+  <div class="cols">
+    <div class="card"><h3 style="margin-top:0">Top 5 方法（證據＋可執行性）</h3>
+      <ol class="rank">
+        <li><b>分級降曝險＋去槓桿規則</b>部位規模／回撤觸發——唯一保證限制損失。</li>
+        <li><b>寬度＋領導力背離</b>台股漲跌家數、SOX/SPX、%在 50/200DMA 上——2026 年最早亮燈。</li>
+        <li><b>台灣籌碼移轉組合</b>外資現貨＋期貨空單＋融資餘額＋USD/TWD——台股特有透明度優勢。</li>
+        <li><b>趨勢 regime 濾網</b>50DMA 先減、200DMA／10 個月 MA 防守——避免大熊後段。</li>
+        <li><b>估值＋實質利率脆弱度</b>CAPE/ERP、10Y TIPS、HY OAS 變化——定部位上限，不猜日期。</li>
+      </ol></div>
+    <div class="card"><h3 style="margin-top:0">Top 5 帳號／來源（供驗證，非跟單）</h3>
+      <ol class="rank">
+        <li><b>Jonathan Krinsky／BTIG（EN）</b>9/23 事前背離清單。</li>
+        <li><b>SentimenTrader／Jason Goepfert（EN）</b>歷史分位與反例、非 permabear。</li>
+        <li><b>Liz Ann Sonders／Schwab（EN）</b>寬度／集中度圖表（原始貼文需自行核）。</li>
+        <li><b>今周刊籌碼移轉專欄（ZH）</b>7/29 事前框架。</li>
+        <li><b>MacroMicro 財經M平方（ZH）</b>儀表板資料源（非喊盤）。</li>
+      </ol></div>
+    <div class="card"><h3 style="margin-top:0">避免／僅作情緒</h3>
+      <ul class="plain">
+        <li>Permabear 估值喊崩（Hussman／Grantham 型，用於定上限即可）</li>
+        <li>Elliott／Fibonacci 數浪逃頂</li>
+        <li>M 頭／缺口單圖喊盤</li>
+        <li>暗池／選擇權截圖「聰明錢」</li>
+        <li>事後宣稱減碼的投顧／社群帳號</li>
+        <li>保證獲利課程與訊號群</li>
+        <li>槓桿交易員績效敘事（倖存者偏差）</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="evidence">
+  <h2><span class="no">09 / EVIDENCE</span>學術／實務證據：有效 vs 民間傳說</h2>
+  <div class="evi">
+    <article><h3><span class="badge b-green">較有證據</span> 趨勢、估值、信用、相對強弱、波動目標</h3>
+      <p>趨勢／時間序列動能降低大回撤（非提高報酬）；估值預測長期（10 年）報酬；信用利差預測衰退／盈餘壓力；產業／相對強弱動能 3–12 月（Jegadeesh–Titman 1993、Moskowitz–Grinblatt 1999）；波動目標降低回撤（Moreira–Muir 2017，但 Cederburg 等 2020 發現即時實施無系統性 Sharpe 提升）。</p>
+      <p class="src">整理來源：getswoopr.com、orderblock.net（index）</p></article>
+    <article><h3><span class="badge b-amber">證據不對稱</span> 情緒指標</h3>
+      <p>高情緒預測低報酬的證據強於低情緒預測高報酬；樣本外衰減明顯（Goyal–Welch–Zafirov 2024）。</p>
+      <p class="src">整理來源：brain.lipowczan.pl（index，非同儕審查本身，引用其文獻清單）</p></article>
+    <article><h3><span class="badge b-red">不得作主訊號</span> Elliott Wave／Fibonacci</h3>
+      <p>Batchelor–Ramyar 對道瓊 1914–2002 的 bootstrap 測試未發現超越隨機的 Fibonacci 聚集；波浪標籤事後可重標，難以證偽。少數研究稱特定市場有效，但證據不一致。</p>
+      <p class="src">整理來源：systematicreview.substack.com（index）</p></article>
+    <article><h3><span class="badge b-red">只是描述</span> M 頭、跳空、10 日線、單一 RSI 超買</h3>
+      <p>屬價格形態描述，無穩定獨立預測力；RSI 在強趨勢可長期超買。可用作停損錨點（如跌破 10 日／月線執行已決定的減碼），不可作「必跌」宣稱。2026-10-08 RSI 66、KD 死叉是同步確認，不是事前預言。</p></article>
+    <article><h3><span class="badge b-amber">實務傳統</span> Distribution days／climax top</h3>
+      <p>實務傳統強、獨立學術回測弱；當作「機構賣壓計數＋停加碼」合理，當作精確頂部日期不合理。</p></article>
+    <article><h3><span class="badge b-red">方向常假</span> 暗池／異常選擇權／13F 跟單</h3>
+      <p>資料真實、方向推論常假（單腿、避險、延遲）。個股選擇權量比有學術錨，但指數逃頂應用未證實。</p></article>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">10 / OPEN</span>無法驗證（開放問題）</h2>
+  <div class="openq"><ul class="plain" style="margin:0">
+    <li>TDCC 全市場大戶廣度在 2026 年 9–10 月的完整序列與是否事前亮燈：索引無此彙總，需自 TDCC 週表重算。</li>
+    <li>Nasdaq／S&amp;P distribution days 在 2026 年 9 月的精確計數；僅有 10 月中回顧性描述。</li>
+    <li>Liz Ann Sonders 9/22 原始 X 貼文全文（僅二手彙整）；Krinsky、Goepfert 原始付費報告全文（僅媒體／週報摘要）。</li>
+    <li>股癌、巨人傑、李蜀芳在 2026 年 9 月至 10/06 前的具體減碼警告：未找到日期連結，標示無法驗證，不代表其未曾發言。</li>
+    <li>台股 forward P/E 在 10/06 的精確值與 EPS 修正方向；僅有 trailing P/E 約 25.7 的事後整理與 11 月 forward 數據。</li>
+    <li>所有回測數字為來源自述，未獨立重算；歷史讀數未以原始資料庫即時複核（index only）。</li>
+    <li>Threads/Facebook/付費群（Line、訂閱直播、機構研究原文）多數無法公開檢索；旺來 10-05、李蜀芳頂前操作、tang952728 群內訊息若有原連結，判定可能改變。本次以公開可驗證為準。Krinsky、Druckenmiller、Hunter、GMO 原文為付費/閉門，內容經媒體轉述，未讀原文。</li>
+    <li>台股大盤融資維持率官方不每日公布，第三方估算口徑差異可達 8–27 個百分點（11-20 估計約 140% 至官方口徑 151.78%）；不宜跨平台比較。</li>
+    <li>Tier 規則為事後建構、未做樣本外回測；門檻（如 %&gt;200DMA &lt;50%、淨空 75,000 口）需依使用者組合與歷史分位再校準。未能取得 2026-09 台股自身廣度（% 站上 200DMA）日資料，台股 Tier 2-early 以美股廣度/SOX 為外部領先訊號，屬近似。</li>
+  </ul></div>
+</section>
+
+<footer>
+  <h2><span class="no">SOURCES</span>來源（index 為主，旺來貼文 verified live，2026-12-12 檢索）</h2>
+  <ul class="sources">
+    <li><a href="https://vocus.cc/article/6aeb4c78fd8978000175301a">vocus.cc</a> — 台股 10/6 寬度／法人／融資</li>
+    <li><a href="https://moneyturbo.tw/blog/foreign-selling-trust-buying-standoff-how-long-20261022">moneyturbo.tw</a> — 外資期現貨、融資</li>
+    <li><a href="https://larrychen.com.tw/active-etf-taiwan-stock-crash-2026/">larrychen.com.tw</a> — 融資高點、外資月賣超</li>
+    <li><a href="https://vocus.cc/article/6aca0671fd897800014e3f41">vocus.cc</a> — 10/8 外資空單、融資、匯率</li>
+    <li><a href="https://finance.biggo.com/news/bbde8d5b-dff1-4612-9522-f1d556b0052f">finance.biggo.com</a> — Krinsky 2026-09-23</li>
+    <li><a href="https://finwire.io/news/stock-markets-news/btigs-krinsky-warns-2000-like-signals-are-mounting">finwire.io</a> — Krinsky</li>
+    <li><a href="https://aistockwire.com/blog/stocks-record-monday-worst-breadth-since-1999-my-read-september-2026">aistockwire.com</a> — Goepfert 2026-09-22</li>
+    <li><a href="https://mailchi.mp/sentimentrader/a-potential-opportunity-in-utilities">mailchi.mp</a> — SentimenTrader 9/28 週</li>
+    <li><a href="https://mailchi.mp/sentimentrader/narrowing-breadth-as-stocks-gyrate-near-highs">mailchi.mp</a> — SentimenTrader 9/07 週</li>
+    <li><a href="https://www.ainvest.com/news/500-200-day-average-record-high-2611/">ainvest.com</a> — S&amp;P 10/6 寬度 46.8%</li>
+    <li><a href="https://assetwhisper.com/moving-average-trend-following-sp500/">assetwhisper.com</a> — Faber 10 個月 MA 測試</li>
+    <li><a href="https://bearrhythm.com/indicator/above-average.html">bearrhythm.com</a> — %在 200DMA 上規則測試</li>
+    <li><a href="https://thephilosopherinvestor.com/learn/distribution-days-explained">thephilosopherinvestor.com</a> — distribution days 定義</li>
+    <li><a href="https://www.nasdaq.com/articles/price-gap-trading-deep-dive-common-breakaway-continuation-blow">nasdaq.com</a> — climax top</li>
+    <li><a href="https://alecor.net/content/2025/11/26/valuation-metrics-cheatsheet-cape-forward-pe-erp.html">alecor.net</a> — 估值指標</li>
+    <li><a href="https://mariemontcapital.com/september-2026-jobs-report/">mariemontcapital.com</a> — 2026-09 殖利率／實質殖利率／HY OAS</li>
+    <li><a href="https://davefinances.com/wall-streets-1-48-trillion-margin-debt-problem-is-bigger-than-the-ai-bubble/">davefinances.com</a> — FINRA 融資債務</li>
+    <li><a href="https://thalassacapital.com/reading-the-tape-u-s-equities-under-the-surface/">thalassacapital.com</a> — 2026-09 初情緒</li>
+    <li><a href="https://clearlyinvestments.com/what-are-investors-thinking-ocotber-2026/">clearlyinvestments.com</a> — 2026-10 AAII／VIX／put-call</li>
+    <li><a href="https://www.breakoutbulletin.com/article/how-to-read-institutional-positioning-signals">breakoutbulletin.com</a> — 選擇權／暗池／13F 限制</li>
+    <li><a href="https://jellystockdata.com/stock_site/chips/chips_chapter8.html">jellystockdata.com</a> — TDCC 大戶教學</li>
+    <li><a href="https://www.macromicro.me/series/91340/taiwan-taiex-maintenance-margin-including-etfs-listed">macromicro.me</a> — 融資維持率序列</li>
+    <li><a href="https://systematicreview.substack.com/p/elliott-wave-theory">systematicreview.substack.com</a> — Elliott／Fibonacci 證據整理</li>
+    <li><a href="https://orderblock.net/blog/volatility-targeting-position-sizing-evidence">orderblock.net</a> — 波動目標證據</li>
+    <li><a href="https://www.businesstoday.com.tw/article/category/183008/post/202607290084/">businesstoday.com.tw</a> — 今周刊 2026-07-29 籌碼移轉</li>
+    <li><a href="https://www.setn.com/news/1924781">setn.com</a> — 李蜀芳 2026-10-19 事後宣稱</li>
+    <li><a href="https://www.threads.com/@bigmanj87/post/Df574sjH7bu">threads.com/@bigmanj87</a> — 巨人傑 2026-11-19</li>
+    <li><a href="https://digitalgarden-five-azure.vercel.app/gooaye-notes/ep719">digitalgarden-five-azure.vercel.app</a> — 股癌 EP719 筆記 2026-12-02</li>
+    <li><a href="https://agentsocialx.com/lizannsonders/market-breadth-by-index">agentsocialx.com</a> — Sonders 二手彙整（弱證據）</li>
+    <li><a href="https://focustaiwan.tw/business/202610060015">focustaiwan.tw</a> — 台股 10-06 高點與櫃買背離</li>
+    <li><a href="https://www.ctee.com.tw/news/20261007700058-439901">ctee.com.tw</a> — 台股 10-06 外資期現貨</li>
+    <li><a href="https://www.thetechbag.com/blog/chip-shares-sixth-6-percent-fall-sox-36-percent-below-high">thetechbag.com</a> — SOX 高點與 10 月收盤</li>
+    <li><a href="https://en.7evenguy.com/taiwan-stock-market-crashes/">en.7evenguy.com</a> — 台股 10-06→11-20 −27.7%</li>
+    <li><a href="https://ben.to/thin-breadth-study/">ben.to</a> — 廣度薄弱後續報酬反證</li>
+    <li><a href="https://trendinvestorpro.com/z260925-spy-qqq-breadth/">trendinvestorpro.com</a> — 2026-09-25 廣度 75%→47%</li>
+    <li><a href="https://eco3min.fr/en/systemic-risk-indicators-market-stress-signals/">eco3min.fr</a> — HY OAS 歷史門檻</li>
+    <li><a href="https://arzualvan.com/only-once-higher/">arzualvan.com</a> — HY OAS 2026-10-08 315bp</li>
+    <li><a href="https://www.market-phase.com/guides/vix-explained">market-phase.com</a> — VIX 期限結構門檻</li>
+    <li><a href="https://thetradersspread.com/stocks/vix-at-15-formula-record-30-day-move">thetradersspread.com</a> — VIX 2026-10-06 15.01／VIX3M 17.64</li>
+    <li><a href="https://eco3min.fr/en/nfci-vs-vix-vs-hy-oas-financial-stress-indicators-comparison/">eco3min.fr</a> — NFCI +0.5 規則檢驗</li>
+    <li><a href="https://indiecator.co/indicators/nfci">indiecator.co</a> — NFCI 2026-10 約 −0.47</li>
+    <li><a href="https://assetwhisper.com/equity-risk-premium-real-yields-2026/">assetwhisper.com</a> — CAPE/實質利率/ERP 2026-09-24</li>
+    <li><a href="https://www.cna.com.tw/news/afe/202610200294.aspx">cna.com.tw</a> — 外資連 10 賣與台幣 32.617</li>
+    <li><a href="https://www.moneyweekly.com.tw/ArticleData/Info/Article/256862">moneyweekly.com.tw</a> — 外資期貨淨空 10-15/10-20</li>
+    <li><a href="https://finance.ettoday.net/news/3276937">finance.ettoday.net</a> — 融資餘額高點與維持率</li>
+    <li><a href="https://capital.com/zh-hant/news/tai-wan-gu-shi-fang-liang-shou-cuo3">capital.com</a> — 台股 10-15 跌破月線</li>
+    <li><a href="https://www.kitco.com/news/off-the-wire/2026-10-19/mapping-market-semiconductor-stocks-may-be-about-rise">kitco.com</a> — SOX 10 月連跌與 9 月低點</li>
+    <li><a href="https://www.thelincolnianonline.com/2026/10/31/ishares-semiconductor-etf-nasdaqsoxx-stock-cross-below-200-day-moving-average-time-to-sell.html">thelincolnianonline.com</a> — SOXX 跌破 200DMA 10-31</li>
+    <li><a href="https://thephilosopherinvestor.com/learn/what-is-a-follow-through-day">thephilosopherinvestor.com</a> — follow-through day</li>
+    <li><a href="https://www.alphaai.capital/blog/what-is-volatility-decay-in-leveraged-etfs">alphaai.capital</a> — 槓桿 ETF 波動拖累</li>
+    <li><a href="https://panews.io/articles/01a08ea0-ce3c-75b5-ab17-bc8caf6c262d">panews.io</a> — Druckenmiller 2026-09-10/11</li>
+    <li><a href="https://www.thestreet.com/investing/stocks/michael-burry-doubles-down-on-his-stock-market-stand">thestreet.com</a> — Burry 2026-09-12/09-28</li>
+    <li><a href="https://www.ivoox.com/en/the-stock-market8217s-bad-breadth-audios-mp3_rf_181314318_1.html">ivoox.com</a> — Wilson 2026-09-28</li>
+    <li><a href="https://treenews.cn/post/10087.html">treenews.cn</a> — Hunter/JPMorgan 2026-08-21</li>
+    <li><a href="https://www.storm.mg/articles/1164590">storm.mg</a> — 狄驤 2026-09-15</li>
+    <li><a href="https://www.insiderfinance.io/news/ai-stock-selloff-deepens-after-ceos-call-to-slow-pace">insiderfinance.io</a> — Amodei 2026-09-12</li>
+    <li><a href="https://www.pensionpolicyinternational.com/global-pension-funds-cut-us-equity-holdings-on-valuation-worries/">pensionpolicyinternational.com</a> — 退休基金低配 2026-10-05</li>
+    <li><a href="https://www.businesstimes.com.sg/companies-markets/ai-bubble-may-burst-soon-amid-financing-concentration-rising-rates-ray-dalio">businesstimes.com.sg</a> — Dalio 2026-10-07</li>
+    <li><a href="https://www.hussmanfunds.com/comment/">hussmanfunds.com</a> — Hussman 2026-09-07</li>
+    <li><a href="https://www.thestreet.com/investing/stocks/gmo-investment-firm-sends-stark-warning-on-stock-market">thestreet.com</a> — GMO 2026-09-24</li>
+    <li><a href="https://blog.getrealpha.com/blog/gooaye-2026-10-07-ep703.md">blog.getrealpha.com</a> — 股癌 EP703 2026-10-07 筆記</li>
+    <li><a href="https://www.threads.com/@wowwow31001/post/DgAVY4-kq3l">threads.com/@wowwow31001</a> — 旺來 2026-11-21（verified live 2026-12-12）</li>
+    <li><a href="https://www.facebook.com/reel/3604172569750488/">facebook.com</a> — 加密胡適 2026-09-11</li>
+    <li><a href="https://www.threads.com/@tang952728/post/DgrF1D9iRIb">threads.com/@tang952728</a> — 2026-12-08</li>
+    <li><a href="https://www.businesstoday.com.tw/article/category/183008/post/202108020039/">businesstoday.com.tw</a> — 巨人傑對帳單與「穩定獲利」發言 2021-08-05（index）</li>
+    <li><a href="https://fnc.ebc.net.tw/fncnews/stock/145258">fnc.ebc.net.tw</a> — 巨人傑 2021 全年成交／稅（index）</li>
+    <li><a href="https://www.threads.com/@bigmanj87/post/DgDDnPDHyia">threads.com/@bigmanj87</a> — 巨人傑 2026-11-22 自承回檔（index）</li>
+    <li><a href="https://udn.com/news/story/7251/9934810?list_ch2_index">udn.com</a> — 台股高點至 2026-12-11 跌幅（index）</li>
+    <li><a href="https://appsite.cmoney.tw/classes/classdetail/1833">appsite.cmoney.tw</a> — 權證小哥股期班 NT$3,888（verified live 2026-12-13）</li>
+    <li><a href="https://www.storm.mg/lifestyle/3722603">storm.mg</a> — MarginCall 2021-06-21（index）</li>
+    <li><a href="https://faculty.haas.berkeley.edu/odean/papers/Day%20Traders/Day%20Trade%20040330.pdf">faculty.haas.berkeley.edu</a> — Barber 等 2004 當沖研究（index）</li>
+    <li><a href="https://academic.oup.com/raps/article/10/1/61/5545095">academic.oup.com</a> — Barber 等 2020（index）</li>
+    <li><a href="https://www.setn.com/news/1852853">setn.com</a> — Threads 假對帳單 2026-06-09（index）</li>
+    <li><a href="https://news.tvbs.com.tw/money/4061562">news.tvbs.com.tw</a> — 放空穎崴強制回補 2026-12-06（index）</li>
+  </ul>
+  <p class="note">本頁為研究整理，不是投資建議。所有門檻為範例，須依個人回撤承受度調整；歷史讀數請以 TWSE／TAIFEX／FRED／Cboe 原始資料複核。</p>
+</footer>
+</main>
+
+<script>
+var IND=[
+ ["台股寬度","指數距 52 週高 <3% 且（漲跌家數 5 日累計為負 或 %在 60DMA 上 <50% 且下降）","TWSE、ToAlpha · 日"],
+ ["外資現貨＋期貨","5 日現貨累計賣超擴大 且 期貨淨空 >7 萬口或 10 日增 >5,000 口","TWSE BFI82U、TAIFEX · 日"],
+ ["融資脆弱度","融資餘額近 1 年高位且指數跌／融資升連 3 日；維持率快速下滑另計危機","TWSE、MacroMicro · 日"],
+ ["USD/TWD","新台幣 20 日貶 >1.5% 且外資賣超（股匯雙殺）；2026 年 9 月起貶破 32、32.5、33 關卡為背景","央行收盤匯率 · 日"],
+ ["TDCC 大戶廣度","持股族群中大戶比連 3 週降的家數占比 >60% 且散戶戶數升","TDCC 週表自算 · 週"],
+ ["TAIEX 趨勢","跌破 50DMA 且反彈不過（1 分）；跌破 200DMA／10 個月 MA 直接防守，不只 1 分","自算 · 日／月"],
+ ["SOX 領導力","SOX 距高 >10% 而 SPX 距高 <3%，或 SOX/SPX 比率低高點連 4 週；SOX 跌破自身 200DMA 加重","自算 SOX／SMH · 日"],
+ ["美股寬度","SPX 近高且新低>新高連 ≥5 日，或 %在 200DMA 上 <50%","成分股自算／Barchart · 日"],
+ ["Distribution days","Nasdaq 或 SPX 25 日內 ≥5 日（跌 ≥0.2% 且量 > 前日）","自算量價 · 日"],
+ ["信用＋實質利率","HY OAS 4 週擴大 >75bp 或 >500bp；或 10Y TIPS >2.5% 且 20 日升 >30bp","FRED BAMLH0A0HYM2、DFII10 · 日"],
+ ["情緒／槓桿（合併計 1 分）","AAII bull-bear >+30 或 equity put/call 10 日 <0.45 或 VIX/VIX3M <0.85 且 VIX<14；FINRA 融資年增 >30% 亦亮","AAII、Cboe、FINRA · 週／月"],
+ ["估值脆弱度","CAPE >35 且 ERP ≤0.5%，或台股 forward P/E 進入近 10 年上四分位且 EPS 修正轉弱","Shiller、FactSet、TWSE 本益比 · 月"]
+];
+var grid=document.getElementById('grid12'), meter=document.getElementById('meter');
+var state=IND.map(function(){return false});
+IND.forEach(function(d,i){
+  var b=document.createElement('button'); b.type='button'; b.className='ind';
+  b.setAttribute('aria-pressed','false');
+  b.innerHTML='<span class="head"><b>#'+(i+1)+' '+d[0]+'</b><span class="lamp">未亮</span></span><p>'+d[1]+'</p><p class="meta">'+d[2]+'</p>';
+  b.addEventListener('click',function(){state[i]=!state[i];render();});
+  grid.appendChild(b);
+});
+for(var i=0;i<12;i++){meter.appendChild(document.createElement('i'));}
+function band(n){
+  if(n<=2)return['正常進攻','可持有半導體核心部位，槓桿仍須受單筆風險上限約束。'];
+  if(n<=4)return['降槓桿','停加碼、融資／質押／正2 先降至零或近零、停損收緊至 50DMA／月線。'];
+  if(n<=6)return['砍進攻','半導體曝險砍 1/3–1/2，轉現金／短債／防禦，保留核心龍頭。'];
+  return['防守 regime','股票曝險降至預設防守水位（如 30–50%）；或 TAIEX／SOX 跌破 200DMA 亦直接防守。等寬度修復＋收復 50DMA＋外資賣壓收斂才分批回補。'];
+}
+function render(){
+  var n=state.filter(Boolean).length;
+  document.getElementById('score-num').textContent=n;
+  var b=band(n);
+  document.getElementById('score-title').textContent=b[0];
+  document.getElementById('score-desc').textContent=b[1];
+  Array.prototype.forEach.call(grid.children,function(el,i){
+    el.setAttribute('aria-pressed',state[i]?'true':'false');
+    el.querySelector('.lamp').textContent=state[i]?'亮燈':'未亮';
+  });
+  Array.prototype.forEach.call(meter.children,function(el,i){
+    el.className=i<n?(n<=2?'on1':(n<=6?'on2':'on3')):'';
+  });
+}
+function preset(idx){state=IND.map(function(_,i){return idx.indexOf(i)>=0});render();}
+document.getElementById('preset-sep').addEventListener('click',function(){preset([6,7,9,10,11]);});
+document.getElementById('preset-oct').addEventListener('click',function(){preset([0,1,6,7,9,10,11]);});
+document.getElementById('preset-clear').addEventListener('click',function(){preset([]);});
+render();
+
+var METHODS=[
+ ["strong","強亮燈","寬度背離","指數近 52 週高（距高 <2%）且：新高−新低 <0 連 ≥5 日；或 %在 50DMA 上 <50% 且下降；%在 200DMA 上 <50%；ADL 20 日未創新高而指數創新高","TWSE 漲跌家數、ToAlpha 台股寬度；美股 Barchart／StockCharts（部分付費）、S&P 成分股自算","數週–數月，脆弱度指標","寬度可長期窄而指數續漲（集中化行情）","台 10/06 跌多於漲；美 9/22 新低 30 vs 新高 7、10/06 僅 46.8% 在 200DMA 上"],
+ ["partial","10/08 起強","台灣外資現貨","5 日累計賣超 > 成交值 2% 或連 3 日大賣且指數不漲；與投信／ETF 買超對作擴大","TWSE 三大法人 BFI82U（日報）","同步–領先數日","外資賣超常被內資承接而續漲（2026 上半年即如此）","10/06 小賣、10/08 起強亮燈；事前屬「累計移轉」而非單日"],
+ ["strong","亮燈","台灣外資期貨","淨空單 >7–8 萬口且 10 日增 >5,000 口，同時現貨賣超（排除單純避險需看現貨）","TAIFEX 三大法人期貨未平倉；MacroMicro 圖表","數日–數週","空單可為現貨避險；軋空時反成買盤","10/06 約 79,517 口、10/08 83,194 口"],
+ ["strong","亮燈（餘額）","台灣融資／維持率","融資餘額創高且增速 > 指數增速；指數跌而融資升；維持率由高檔快速下滑、逼近 140% 以下為強制賣壓區（非頂部訊號）","TWSE 信用交易；MacroMicro 維持率序列","脆弱度：頂前數週；維持率是下跌放大器","融資升常伴多頭續漲；維持率在頂部通常仍高","10/12 6,533 億高點；維持率頂前未亮、跌後才崩"],
+ ["no","無法驗證","TDCC 大戶","個股／族群：400 張以上（或市值門檻）持股比連 3–4 週降 + 50 張以下戶數升；全市場看「大戶減少家數占比」","TDCC 集保戶股權分散表（週）；jellystockdata.com 教學","週頻，領先數週（個股）","千張含 ETF／外資保管／投信，非純主力；融資專戶亦算大戶","無法驗證全市場 9–10 月讀數（索引無完整序列）；個股層級可用，勿宣稱已亮燈"],
+ ["no","落後資料","美國機構流／13F／暗池／空頭","13F：季末後 45 天，僅看擁擠度變化；暗池：FINRA ATS 延遲彙總；空頭餘額：雙週延遲。只能作擁擠度背景，不作擇時","SEC EDGAR、FINRA ATS；breakoutbulletin.com 限制說明","落後","把延遲／單腿資料誤讀為「聰明錢方向」","未能驗證為事前訊號；高盛報導稱避險基金 10 月轉淨賣 AI、共同基金 9 月減碼台股至近十年低配（事後報導）"],
+ ["lag","落後確認","趨勢／regime 濾網","月末收盤 < 10 個月 SMA → 降至防守（Faber）；或指數 <200DMA 且 200DMA 下彎 → 砍半曝險；50DMA 跌破＋反彈失敗 → 先減進攻部位","自算（Yahoo／TWSE 歷史價）","落後確認，避免大熊市後段","震盪盤來回（whipsaw）、少賺反彈；歷史上多數出場後以更高價回補","頂前未亮（指數在均線上）；10 月下旬跌破季線、11 月跌破年線後才觸發——它救後段、不救頂部"],
+ ["partial","脆弱亮燈","估值","CAPE >35–40、forward P/E >22、ERP（盈餘殖利率−10Y）≤0、台股 trailing P/E >25 或 forward P/E 進入歷史上緣 → 降低預期報酬、縮小部位上限，不單獨賣出","Shiller 資料、FactSet、Damodaran ERP；alecor.net 整理","10 年報酬，非擇時","可貴很多年；forward EPS 上修可使 P/E 下降","CAPE 約 40、台股高點 trailing P/E 約 25.7（事後整理）；但 S&P forward P/E 因獲利成長已降至約 17.7–21，訊號混雜"],
+ ["partial","適用","週期股低 P/E 陷阱","半導體／記憶體在獲利高峰 P/E 低 ≠ 便宜；改看 P/S、EV/EBITDA 週期中位、庫存／資本支出、EPS 修正方向由上修轉下修","FactSet／公司財報","數季","景氣高峰可延長","費半 forward P/E 由最高約 35 倍降至 11.1 倍（11 月，事後）顯示分母預期劇烈修正，低 P/E 不保底（moneyschool.kgi.com.tw）"],
+ ["partial","部分亮燈","信用／總經","HY OAS >500bp 或 4 週擴大 >100bp；IG OAS 同步擴大；NFCI >0 且上升；10Y 實質殖利率 >2.5% 且快速上升；殖利率曲線倒掛後陡峭化","FRED：BAMLH0A0HYM2、NFCI、DFII10、T10Y2Y","信用數週；曲線 6–18 月（衰退，非股市頂）","利差可長期低檔（自滿）或假擴大","實質殖利率／長債亮燈；HY OAS 約 302–312bp 未達危機門檻，僅溫和擴大——信用未確認崩盤"],
+ ["no","多數未亮","情緒／部位","AAII bull-bear >+30、put/call（equity, 10 日均）<0.45、VIX <13 且 VIX/VIX3M 深 contango、融資債務年增 >30% → 亢奮脆弱","AAII、Cboe、FINRA","極端才有意義，數週–數月","中間值全是噪音；情緒跟隨價格","9 月初 AAII −11.5、10/14 週 −2.9（偏悲觀）；VIX 9 月底 16.34、10/15 16.46；put/call 10/15 0.62。僅融資債務亮燈"],
+ ["no","無事前訊號","選擇權流","單檔 put/call 量比、IV skew 陡峭化、異常量/OI 只作「注意清單」；指數層級看 SKEW、VIX 期限結構、dealer gamma（付費模型）","Cboe、OCC；學術錨 Pan–Poteshman、Cremers–Weinbaum（framler.com 整理）","數日–數週（個股）","看不到另一腿／避險目的；方向推論常錯","無可驗證的指數層級事前訊號；台指 put/call 未平倉比 10/08 降至 80.18（避險未跟上，Signova 晨報）"],
+ ["strong","強亮燈","相對強弱／輪動","SOX/SPX、SMH/SPY、XSD/SMH 比率連 4–8 週低高點；領先族群 RS 跌破 50DMA；防禦類股（醫療／公用／能源）RS 轉強","自算 ETF 比率","數週–數月","輪動可假突破；動能崩盤（momentum crash）","SOX 先於大盤見頂、低高點；9 月 9/11 類股下跌而指數近高"],
+ ["no","精確計數未驗證","Distribution days","指數跌 ≥0.2% 且量 > 前日，25 日窗內 ≥5–6 日（Nasdaq／S&P 分開計，漲 5% 以上清除）→ 停加碼、收緊停損","IBD 方法；thephilosopherinvestor.com 定義","數週","量能受結算／再平衡扭曲；獨立回測少","10 月中「distribution elevated、領先股突破失敗」（10/18 Substack 回顧前數週）；9 月精確計數無法驗證"],
+ ["lag","同步確認","Climax top","長漲後 1–3 週急漲、最大單日漲幅＋最大量、竭盡跳空、連漲 7/8 或 8/10 日 → 分批停利（個股為主）","O'Neil 規則整理（nasdaq.com）","同步，個股頂部","強勢股可續噴；賣太早","台股 10/05 大漲 1,236 點突破、10/06–07 兩度叩關 5 萬折返，較像「突破失敗」而非經典 climax；RSI(14) 10/08 回落至 66，KD 高檔死叉"],
+ ["strong","唯一保證","部位規模／停損","單筆風險 ≤ 總資金 0.5–1%（部位 = 風險額／停損距離）；波動目標：曝險 = 目標波動／近 20 日實現波動（設上限、禁槓桿放大）；組合回撤 −8% 去槓桿、−12% 砍進攻、−15% 防守（範例，需自訂）","自算；quantide.io 證據整理","即時風控","波動目標在 V 反時減在低點；停損跳空滑價","唯一保證「有效」的：不預測，但限制融資＋質押＋期貨疊加的斷鏈風險（11 月教訓）"]
+];
+var mlist=document.getElementById('methods-list');
+var badgeCls={strong:'b-red',partial:'b-amber',no:'b-grey',lag:'b-blue'};
+METHODS.forEach(function(m){
+  var el=document.createElement('article'); el.className='method'; el.dataset.cat=m[0];
+  el.innerHTML='<div class="head"><h3>'+m[2]+'</h3><span class="badge '+badgeCls[m[0]]+'">2026/9–10：'+m[1]+'</span></div>'
+   +'<dl><div><dt>可量測規則</dt><dd>'+m[3]+'</dd></div>'
+   +'<div><dt>資料源（免費優先）</dt><dd>'+m[4]+'</dd></div>'
+   +'<div><dt>領先／性質</dt><dd>'+m[5]+'</dd></div>'
+   +'<div><dt>誤報成本</dt><dd>'+m[6]+'</dd></div>'
+   +'<div><dt>2026 年 9–10 月判定</dt><dd class="verdict">'+m[7]+'</dd></div></dl>';
+  mlist.appendChild(el);
+});
+document.getElementById('filters').addEventListener('click',function(e){
+  var btn=e.target.closest('button'); if(!btn)return;
+  Array.prototype.forEach.call(this.children,function(b){b.setAttribute('aria-pressed',b===btn?'true':'false')});
+  var f=btn.dataset.f;
+  Array.prototype.forEach.call(mlist.children,function(el){
+    el.style.display=(f==='all'||el.dataset.cat===f)?'':'none';
+  });
+});
+
+var ACCTS=[
+ ["verified","b-green","事前警告・具體行動","Stanley Druckenmiller","EN · 閉門會議，FT 轉述","部位調整（用錢投票）",
+  "2026-09-10/11：AI「profit bubble」、Duquesne AI 部位砍至半年前 20%、利率太低（頂前約 25 天）",
+  "最強的「用錢投票」訊號之一；閉門會議二手轉述，未讀原文","閉門會議，非公開喊盤",
+  "看聰明錢實際部位變化，不看口號；二手轉述須保留",
+  "https://panews.io/articles/01a08ea0-ce3c-75b5-ab17-bc8caf6c262d"],
+ ["verified","b-green","事前警告・具體行動","Michael Burry","EN · X／Substack Cassandra Unchained","做空／買 put",
+  "9-12 做空 NVDA/PLTR/TSLA、警告 1987 型下跌、槓桿 ETF 與融資餘額年增 50%；9-28 將 NVDA/ORCL/PLTR/NBIS/MU 空單改為 put，「moving timelines up」；10-05 稱市場處於否認階段",
+  "紀錄上多次太早／假警報","付費 Substack",
+  "具體但擇時紀錄參差；當脆弱性警示，不跟空單",
+  "https://www.thestreet.com/investing/stocks/michael-burry-doubles-down-on-his-stock-market-stand"],
+ ["verified","b-green","事前警告・數據型","Jason Goepfert／SentimenTrader","EN · X／付費研究","廣度歷史分位",
+  "2026-09-21 盤後/09-22 報導：S&P +1.5% 距新高 <1%，30 檔 52 週新低 vs 7 檔新高，近百年僅 1929-07-23、1999-12-21 類似；價格預測模型約 6 個月來首度轉負。未見公開喊減碼/清倉",
+  "量化情緒研究；樣本 n=2 的類比須謹慎","付費訂閱",
+  "學「分位＋樣本數＋反例」；小樣本類比只作警戒",
+  "https://aistockwire.com/blog/stocks-record-monday-worst-breadth-since-1999-my-read-september-2026"],
+ ["verified","b-green","事前警告・數據型","Jonathan Krinsky／BTIG","EN · 機構研究，經媒體轉述","領先股背離清單",
+  "2026-09-23「Super-ficial Rally」：SOX 距 6 月高 −14%，成分平均 −26%，10/30 檔 <−30%，僅 AMD/NVDA/TSMC 較近高點；新低家數連 5 日多於新高；銀行背離上次見於 2000-01。但同時說「difficult to fight tech momentum」、中線謹慎、非立即崩盤，未喊清倉",
+  "技術策略師，非 permabear；機構付費研究，媒體二手轉述","BTIG 客戶研究",
+  "用其背離清單自算驗證，不跟單",
+  "https://www.tradingview.com/news/seekingalpha:06f795946094b:0-market-echoes-of-2000-are-adding-up-btig/"],
+ ["verified","b-green","事前警告・配置型","GMO（Inker/Pease）；Jeremy Grantham","EN · 機構季信／訪談","股票供給＋估值",
+  "GMO 2026-09-24 季信：股票供給約 +5%/年，未來 18 個月報酬可能受拖累約 20%，大型 IPO 供給或成 AI 泡沫觸發；建議分散至國際/新興價值股。Grantham 本人 9-25 前後受訪稱 AI 跌幅可達約 70%（二手轉述）",
+  "長期估值熊市論，2000 年曾因太早而流失客戶","資產管理公司",
+  "配置建議具體、非清倉；估值派只定上限不猜月份",
+  "https://www.thestreet.com/investing/stocks/gmo-investment-firm-sends-stark-warning-on-stock-market"],
+ ["verified","b-green","事前警告・修正型","Mike Wilson／Morgan Stanley","EN · Podcast","廣度＋債券波動",
+  "2026-09-28：%>200DMA 75%→<50%，Russell 3000 過半距 6 月高 <−20%，債券波動不息則 S&P 修正 5–10%；但偏好大型品質股、想逢 10 月弱勢加碼（非熊市/清倉）",
+  "機構策略師","Morgan Stanley 研究",
+  "修正型警告的範本：有數字、有條件、也有反方計畫",
+  "https://www.ivoox.com/en/the-stock-market8217s-bad-breadth-audios-mp3_rf_181314318_1.html"],
+ ["verified","b-green","事前減碼（中文圈）","狄驤（狄驤的資本主義求生筆記）","繁中 · Facebook／媒體","逢高減碼＋利空清單",
+  "9 月初逢高減碼，9-10/9-15 報導：四大利空（中東、升息預期、日圓套利平倉、AI 巨頭放緩）未被定價；但仍樂觀看「光輝 10 月」與年底（非清倉、且看好 10 月反彈）",
+  "中文圈少數具日期減碼紀錄","媒體專欄／社群",
+  "具日期減碼可計分，但方向同時偏多，勿斷章取義",
+  "https://www.storm.mg/articles/1164590"],
+ ["verified","b-green","事前警告・較早","Jason Hunter／JPMorgan","EN · 機構研究轉述","AI 硬體 vs hyperscaler 背離",
+  "2026-08-21/22 起：AI 硬體與 hyperscaler 背離如 1999–2000，秋季修正風險；機構整體仍偏樂觀（二手轉述）",
+  "機構技術分析","JPMorgan 研究",
+  "8 月已亮的背離框架，屬脆弱性而非擇時",
+  "https://treenews.cn/post/10087.html"],
+ ["verified","b-blue","事前定位・配置型","大型退休基金（FT 報導）","EN · FT 報導","低配美股",
+  "2026-10-05：Australian Retirement Trust、La Caisse、People's Pension 低配美股，理由估值與 AI 集中；People's Pension 美股佔全球股票 49% vs ACWI 64%（頂前 1 日報導）",
+  "機構配置，非喊盤","—",
+  "聰明錢配置方向的旁證",
+  "https://www.pensionpolicyinternational.com/global-pension-funds-cut-us-equity-holdings-on-valuation-worries/"],
+ ["vague","b-amber","事前但無擇時價值","John Hussman","EN · Hussman Funds 月評","估值＋內部結構",
+  "2026-09-07/08：估值極端＋內部指標不利，部位「requires a safety net」，約兩倍機率偏防守，但明說對未來一個月/一季「utterly no opinions」；7 月已稱估值史上最投機、S&P 潛在 −75%",
+  "長期估值熊市論者（permabear 傾向），方向性警告多年","基金經理",
+  "只用來定預期報酬與部位上限",
+  "https://www.hussmanfunds.com/comment/"],
+ ["vague","b-amber","催化事件・非投資警告","Dario Amodei／Anthropic","EN · 個人文章","AI 安全/政策呼籲",
+  "2026-09-12《We Must Pace the Frontier》呼籲放緩 AI 能力進展，Altman/Musk 附和，9-14 半導體賣壓。這是安全/政策警告，不是投資建議",
+  "—","Anthropic CEO",
+  "當催化事件看，不當投資訊號",
+  "https://www.insiderfinance.io/news/ai-stock-selloff-deepens-after-ceos-call-to-slow-pace"],
+ ["post","b-grey","頂後 1 日・且偏多","股癌（謝孟恭）EP703","繁中 · Podcast（聽後筆記，二手）","汰弱／降槓桿",
+  "2026-10-07：減未跟上新高的弱勢股、降槓桿、留現金；但認為以台積電盈餘推估 5 萬點非終點、多頭未完，大跌時間不確定",
+  "大型財經 Podcast；非 permabear","Podcast 商業",
+  "汰弱判準本身可用，但這不是頂前警告",
+  "https://blog.getrealpha.com/blog/gooaye-2026-10-07-ep703.md"],
+ ["post","b-grey","頂後 1 日","Ray Dalio","EN · Forbes 會議","AI 泡沫論",
+  "2026-10-07（頂後 1 日）：AI「classic bubble」接近爆裂點，債務＋利率上升。不算頂前",
+  "—","Bridgewater 創辦人",
+  "頂後言論不計入事前警告",
+  "https://www.businesstimes.com.sg/companies-markets/ai-bubble-may-burst-soon-amid-financing-concentration-rising-rates-ray-dalio"],
+ ["post","b-grey","頂後警告","Liz Ann Sonders／Schwab","EN · X／媒體","寬度／集中度",
+  "搜尋所得具日期內容為 2026-10-09（<50% 股票站上 200DMA、僅約 10% 過去一年跑贏指數）與 10-13「casino-like」AI 交易，皆在頂後。無可驗證的頂前警告",
+  "機構策略師，長期談廣度/集中","Schwab 策略師",
+  "圖表定義可學；原始貼文未核前不引為預言",
+  "https://myinvestingnews.com/the-sp-500-is-up-double-digits-this-year-schwabs-chief-investment-strategist-says-fewer-than-half-its-stocks-are-above-their-200-day-average/"],
+ ["post","b-red","事後宣稱・不計分","旺來 @wowwow31001","繁中 · Threads","生命線（200MA）等",
+  "2026-11-21 貼文（2026-12-12 即時核對）：「十月中清空庫存真的….不是人畢竟當時在歷史新高 那時候有密我的，你們有減碼嗎？」附圖據索引摘要含 10-15 清空、10-05 氣氛緊張險賣槓桿庫存的截圖彙整。無 10-06 前原貼連結，私訊提醒說法無法公開驗證",
+  "未找到付費課程證據","—",
+  "不計分；若能提供 10-05 原貼連結可重評",
+  "https://www.threads.com/@wowwow31001/post/DgAVY4-kq3l"],
+ ["post","b-red","事後宣稱・不計分","李蜀芳","繁中 · 投顧分析師，媒體受訪","量價／融資／月線停利",
+  "2026-10-19 受訪宣稱接近 5 萬點時已開始減碼，理由過高無量、融資偏高、42,000 點以上本益比 >20 倍；建議逢高調節、翻倍股跌破月線停利。無頂前連結",
+  "無可審計績效","永誠國際投顧資深分析師（賣方/投顧利益關係）",
+  "標示未驗證；月線停利規則本身可自測",
+  "https://www.setn.com/News.aspx?NewsID=1924781"],
+ ["post","b-grey","事後流動性警告","巨人傑 @bigmanj87","繁中 · Threads／Facebook","流動性／動態槓桿",
+  "具日期警告在 2026-11-19/20（流動性危機、量縮多殺多、降槓桿至零槓桿現股）。未找到 9–10 月初原貼",
+  "知名大戶/交易員；11 月貼文下有大量第三方招募留言（非本人證據）","書籍／社群影響力",
+  "事後流動性警告有價值；只學去槓桿紀律",
+  "https://www.threads.com/@bigmanj87/post/Df574sjH7bu"],
+ ["unverifiable","b-grey","無可驗證頂前警告","加密胡適","繁中 · Facebook／YouTube","技術分析教學",
+  "2026-09-11 貼文稱前晚直播說台指「今天大概率會跌」（短線）；9-24 為單一個股（友達）分析。未找到 9–10 月初喊台股頂部/減碼/清倉的具日期原貼",
+  "—","有付費課程招生（TradingView/技術分析課程、訂閱完整版），貼文常附招生與「非投資建議」",
+  "僅短線教學貼，不作逃頂證據",
+  "https://www.facebook.com/reel/3604172569750488/"],
+ ["unverifiable","b-grey","無可驗證頂前警告","@tang952728（Pat Chen）","繁中 · Threads","10 日均線＋缺口（其簡介方法）",
+  "搜尋所得為 2026-12-08 台股本益比貼文（警告正二槓桿、2027 上半年難）並招募 Line 群；未找到 9-01 至 10-08 警告原貼",
+  "—","Line 群招募（免費宣稱），群內內容不可驗證",
+  "群內訊息若有原連結可重評",
+  "https://www.threads.com/@tang952728/post/DgrF1D9iRIb"],
+ ["unverifiable","b-grey","無具日期警告專欄（9–10 月初）","今周刊籌碼專欄","繁中 · 媒體","籌碼移轉框架（7 月）",
+  "2026-07-29 籌碼移轉框架為事前框架（見時間軸）；但 9-01 至 10-08 未找到具日期警告專欄，搜尋所得籌碼分析為 2026-11-24（融資大減、外資期貨淨空 10 萬口、9 月上旬起台幣弱勢回顧）",
+  "無績效","媒體，無訊號販售證據",
+  "7 月框架可用作檢查表；不稱 9–10 月警告",
+  "https://www.businesstoday.com.tw/article/category/183008/post/202611240004/"],
+ ["unverifiable","b-blue","資料工具・非預警","MacroMicro 財經M平方","繁中 · 數據平台","總經／籌碼圖表資料庫",
+  "搜尋僅見第三方文章引用其 9-16/17 融資維持率/反彈資料，未找到其公開喊減碼/清倉的具日期原貼",
+  "不適用","付費數據平台（一般認知，未在本次搜尋中獨立核實訂閱條款）",
+  "當儀表板資料源，不當喊盤",
+  "https://blog.wistock.ai/stock-market-insights-main-player-trends/market-recovery-after-margin-deleveraging/"],
+ ["vague","b-amber","泛論／頂後","Gary Gensler","EN · 訪談","AI 交易可持續性",
+  "主要警告在 10-27（18–30 個月內放緩/反轉）與 11-16（2028 選前泡沫破裂）；9 月僅有「AI 交易難持續」類泛論轉述",
+  "—","前 SEC 主席",
+  "不作擇時依據",
+  "https://news.mit.edu/news-clip/bloomberg-256"]
+];
+var accts=document.getElementById('accts');
+ACCTS.forEach(function(a){
+  var el=document.createElement('article'); el.className='acct'; el.dataset.cat=a[0];
+  el.innerHTML='<span class="badge '+a[1]+'">'+a[2]+'</span><h3 style="margin-top:8px">'+a[3]+'</h3>'
+   +'<p class="meta">'+a[4]+' · 方法：'+a[5]+'</p>'
+   +'<p class="row"><b>具日期警告（內容要旨）</b>'+a[6]+'</p>'
+   +'<p class="row"><b>紀錄／績效證據</b>'+a[7]+'</p>'
+   +'<p class="row"><b>利益衝突</b>'+a[8]+'</p>'
+   +'<p class="row"><b>安全用法</b>'+a[9]+'</p>'
+   +'<p class="src">連結：<a href="'+a[10]+'">'+a[10].replace(/^https?:\/\//,'').split('/')[0]+'</a></p>';
+  accts.appendChild(el);
+});
+document.getElementById('acct-filters').addEventListener('click',function(e){
+  var btn=e.target.closest('button'); if(!btn)return;
+  Array.prototype.forEach.call(this.children,function(b){b.setAttribute('aria-pressed',b===btn?'true':'false')});
+  var f=btn.dataset.f;
+  Array.prototype.forEach.call(accts.children,function(el){
+    el.style.display=(f==='all'||el.dataset.cat===f)?'':'none';
+  });
+});
+
+/* ---- full-exit Tier判定器 ---- */
+var FAM=[
+ ["(1) 領先股趨勢","Red：SOX 距高 <-10%、lower high、跌破下彎 50DMA，成分股平均距 52 週高 <-20%、≥1/3 檔 <-30%（2026-09-23：SOX −14%、平均 −26%、10/30 檔 <-30%）"],
+ ["(2) 廣度","Red：S&P 500 站上 200DMA 比例 <50% 且 5 週內跌 >20 個百分點；或指數距新高 <1% 時 52 週新低家數 > 新高家數（2026-09-25：約 75%→47%）"],
+ ["(3) 估值/利率","Red：CAPE >38–40＋10 年殖利率 >5%／實質利率 >2.5%＋盈餘集中（2026-09-24：CAPE 41.0、10 年 5.18%、TIPS 2.85%）"],
+ ["(4) 信用/波動/金融條件","Red：HY OAS >500bp、VIX/VIX3M >1.05 持續 3 日、NFCI >+0.5。注意 2026-10-06 此家族為 green（HY 約 315bp、VIX 15.01 contango、NFCI 約 −0.47），Tier 2-early 不要求它轉紅"],
+ ["(5) 籌碼/槓桿/匯率","台股 Red：外資連 10 賣累計 >5,000 億元＋期貨淨空 >90,000 口＋現貨/期貨同向；Amber：連 5 賣或淨空 >75,000 口（2026-10-06 淨空 79,517 口）。融資餘額創高、台幣貶破亦計"]
+];
+var famState=[0,0,0,0,0], confirmState=[false,false];
+var famEl=document.getElementById('families');
+FAM.forEach(function(f,i){
+  var d=document.createElement('div'); d.className='fam';
+  d.innerHTML='<b>'+f[0]+'</b><p>'+f[1]+'</p><div class="seg" role="group" aria-label="'+f[0]+'評級">'
+   +'<button type="button" data-v="0" aria-pressed="true">green</button>'
+   +'<button type="button" data-v="1" aria-pressed="false">amber</button>'
+   +'<button type="button" data-v="2" aria-pressed="false">red</button></div>';
+  d.querySelector('.seg').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    famState[i]=parseInt(b.dataset.v,10); renderTier();
+  });
+  famEl.appendChild(d);
+});
+var CONF=["價格確認：指數跌破月線/50DMA 且量增，或 lower low","資金流確認：外資連賣＋台幣貶破，或 HY OAS 月 widen >75bp／VIX backwardation"];
+var confEl=document.getElementById('confirm-toggles');
+CONF.forEach(function(c,i){
+  var b=document.createElement('button'); b.type='button'; b.textContent=c;
+  b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(){confirmState[i]=!confirmState[i];renderTier();});
+  confEl.appendChild(b);
+});
+function renderTier(){
+  Array.prototype.forEach.call(famEl.children,function(d,i){
+    Array.prototype.forEach.call(d.querySelectorAll('.seg button'),function(b){
+      b.setAttribute('aria-pressed',parseInt(b.dataset.v,10)===famState[i]?'true':'false');
+    });
+  });
+  Array.prototype.forEach.call(confEl.children,function(b,i){
+    b.setAttribute('aria-pressed',confirmState[i]?'true':'false');
+  });
+  var reds=famState.filter(function(v){return v===2}).length;
+  var ambers=famState.filter(function(v){return v===1}).length;
+  var early=(famState[0]===2&&famState[1]===2&&(famState[2]===2||famState[4]===2));
+  var confirmed=confirmState[0]&&confirmState[1];
+  var t,d;
+  if(confirmed){t='Tier 2-confirmed — 確認清空';d='價格＋資金流雙確認：核心桶降至事前最低防禦水位，只留防禦桶＋分批買回現金；處置/量縮個股優先出清。';}
+  else if(early){t='Tier 2-early — 清空進攻桶';d='領先股 red＋廣度 red，且估值/利率或籌碼/槓桿 red：進攻桶完全清空，核心桶砍至下限（1/3–1/2），所得停泊現金/短債，當日寫下再進場條件。不做空、不買反向槓桿。';}
+  else if(reds>=1||ambers>=2){t='Tier 1 — 減槓桿、砍進攻';d='任 1 家族 red 或任 2 家族 amber：槓桿歸零、進攻桶砍 30–50%、停止新買、弱勢股先清、部位壓回上限。';}
+  else{t='未觸發';d='五個家族未達 Tier 1。維持既定部位上限與停損紀律。';}
+  document.getElementById('tier-title').textContent=t;
+  document.getElementById('tier-desc').textContent=d;
+}
+var TIER_PRESETS={
+ us0925:{fam:[2,2,2,0,0],conf:[false,false]},
+ tw0928:{fam:[2,2,2,0,0],conf:[false,false]},
+ tw1006:{fam:[2,2,2,0,1],conf:[false,false]},
+ tw1015:{fam:[2,2,2,0,2],conf:[true,true]},
+ clear:{fam:[0,0,0,0,0],conf:[false,false]}
+};
+Array.prototype.forEach.call(document.querySelectorAll('[data-tier-preset]'),function(b){
+  b.addEventListener('click',function(){
+    var p=TIER_PRESETS[b.dataset.tierPreset];
+    famState=p.fam.slice(); confirmState=p.conf.slice(); renderTier();
+  });
+});
+renderTier();
+
+/* ---- 門檻表 ---- */
+var THR=[
+ ["趨勢：200DMA / 10 個月 MA","指數收盤 <200DMA 且 200DMA 斜率轉平/向下（20 日變化 ≤0），或月末 <10 個月 MA。進攻部位全清的「確認」門檻；單日跌破只減碼","Yahoo Finance／證交所歷史資料自算；FRED 指數序列","2000–02、2008 長熊市避開大半跌幅；2026 SOX 跌破年線已是 10 月底","確認與再進場錨，不是頂部預測。年化成本見上方假訊號成本","https://www.stockopedia.com/content/the-sp-500-just-broke-below-its-moving-averages-heres-why-that-matters-1047835/"],
+ ["廣度崩塌","%>200DMA <50% 且 5 週內跌 >20 個百分點；或指數距新高 <1% 時 52 週新低 > 新高。Zweig thrust（10 日漲家數比 0.40→0.615）是反向再進場確認，其失敗本身不是賣訊","StockCharts $SPXA200R（部分免費）、自算成分股；NYSE A/D","2007 A/D 線領先價格頂約 4 個月；2021 年底 %>200DMA 90%→50% 先於 2022 熊市；2026-09 約 75%→47%（9-25）、9-30 約 40.8%","單獨廣度薄弱後續報酬不差，必須與領先股破壞＋脆弱估值/利率組合才 justify 清空進攻部位","https://www.nifmacademy.com/blog/post/490/stock-market/what-is-market-breadth-how-advance-decline-reveals-trend-health"],
+ ["信用利差 HY OAS","Amber：>400bp 或 1 個月 widen >75bp；Red：>500bp；危機 >700–800bp。CCC 尾部先 widen（4 週 >100bp）作早期警示","FRED BAMLH0A0HYM2（HY）、BAMLC0A0CM（IG），免費日資料","2008-03 先越 500bp、12 月 >2,000bp；2020-03 1,087bp；2022-10 約 600bp 無衰退；2016-02 839bp 無衰退（假訊號）；2026-10-08 僅 315bp","系統性確認與抄底分批訊號，不是頂部清倉觸發。2026 年 8-28 260bp→10-01 324bp 的速度（+64bp/月）比水準更值得 amber","https://referently.com/credit-spreads-explained-investment-grade-vs-high-yield-and-what-widening-signals/"],
+ ["VIX 期限結構","VIX/VIX3M >1.0 為 backwardation，>1.05 持續 3 日為 red；<0.85 為極度自滿（脆弱、非賣訊）","Cboe VIX/VIX3M 歷史資料免費下載","2008-10、2011-08、2018-02、2020-03 皆 backwardation；2026-10-06 VIX 15.01、VIX3M 17.64，比值約 0.85，正常 contango","倒掛多與恐慌同步、常接近短底。槓桿/短波部位立即歸零的觸發；現股只減碼","https://wallstwarroom.com/article/vix-term-structure"],
+ ["金融條件 NFCI",">0 緊於歷史平均（amber）、>+0.5 顯著緊（red）、>+1 系統危機；2010 後常態約 −0.5，升至 −0.2 已是明顯收緊，看 4 週變化方向","FRED NFCI，Chicago Fed 週資料免費","1990 後四次衰退僅 2008 事前越 +0.5，2001/2020 從未越線；2026-10 NFCI 約 −0.47（寬鬆）","否決/確認系統性，而非擇時。2026 頂部 NFCI 寬鬆＝估值/部位型修正起點，不是信用危機起點","https://eco3min.fr/en/nfci-vs-vix-vs-hy-oas-financial-stress-indicators-comparison/"],
+ ["殖利率曲線 / 實質利率衝擊","曲線倒掛本身不觸發清倉；觸發是「10 年殖利率 1 個月升 >75–100bp 且站上關鍵水準（如 5%）＋實質利率 >2.5%＋估值在歷史高分位」。dis-inversion 提高衰退權重","FRED T10Y2Y、T10Y3M、DFII10 免費","2022–24 倒掛 537 個交易日、S&P 反漲 43%，無衰退；2026-09-24 10 年 5.18%、TIPS 2.85%、CAPE 盈餘殖利率 2.44%，ERP（CAPE 基礎）−0.41 個百分點","脆弱性放大器，是 Tier 2-early 的第三隻腳","https://www.exent.ai/resources/does-inverted-yield-curve-predict-crash"],
+ ["台灣籌碼：外資現貨/期貨","Amber：外資連 5 賣或台指期淨空 >75,000 口；Red：連 10 賣累計 >5,000 億元＋期貨淨空 >90,000 口＋現貨/期貨同向。期貨淨空含避險，不可單讀","證交所三大法人、期交所法人未平倉，免費日資料","2026-10-06 淨空 79,517 口（amber）；10-15 約 97,582 口；10-20 連 10 賣累計逾 8,300 億元、淨空 89,748 口（red 確認）。6 月底淨空已約 83,063 口","單看淨空極端會太早（避險＋基差交易）。與跌破月線、台幣貶破同時出現才確認","https://www.moneyweekly.com.tw/ArticleData/Info/Article/256862"],
+ ["台灣籌碼：融資與維持率","餘額創歷史高且指數新高量縮＝amber；大盤融資維持率 <160% 警戒、<150% 壓力、接近 140% 代表大量帳戶近追繳。個人整戶維持率舊制 <130% 追繳，2026-11-24 起暫降至 120%","證交所信用交易統計免費；大盤維持率無官方日公布，需自算/第三方估算，口徑差異大","上市融資餘額 2026-10-12 高點 6,533 億元（逾 2000 年高點）；融資單日大減 490 億元為至少 30 年最大去槓桿","餘額高是「燃料」不是火柴；維持率崩是跌後確認。個人維持率 <150% 應主動降至零融資","https://www.growin.ai/zh/my/blog/information/margin-maintenance-ratio"],
+ ["USD/TWD 突破","收盤貶破前波高/整數關且 2 週貶 >2%＋外資連賣＝red；單日貶值只 amber","中央銀行每日匯率免費","2026-10-06 約 31.78；10-20 收 32.617，連 4 黑、18 個月新低，10 月累計貶 7.65 角；外資 10-12 至 16 一週賣超 194 億美元、淨匯出 179.61 億美元","訊號意義在「外資匯出風控螺旋」，屬確認訊號","https://vocus.cc/article/6b136177fd8978000119c712"],
+ ["SOX 領先股破壞","Red：SOX 距高點 <-10%、lower high、跌破下彎 50DMA，成分股平均距 52 週高 <-20%、≥1/3 成分股 <-30%","Nasdaq SOX 歷史、成分股自算；SOXX 為代理（注意分割調整）","2000-03 SOX 見頂後個股續創新高而指數不創新高；2026-09-23 SOX 距 6 月高 −14%、成分平均 −26%、10/30 檔 <-30%","領先族群可修正後再創新高（假訊號＝錯過第二段）。但領先股已熊市而大盤新高，是清空集中部位最強的單一理由","https://www.tradingview.com/news/seekingalpha:06f795946094b:0-market-echoes-of-2000-are-adding-up-btig/"],
+ ["Distribution days","25 個交易日內 ≥5–6 個「跌 ≥0.2% 且量增」日（含 stalling）＝amber/red；須配合領先股破線","指數價量自算（IBD 計數付費）","IBD 傳統：5–6 個/4–5 週常伴隨漲勢失敗；獨立檢驗認為上升趨勢中叢集預測力差","停止加碼、收緊停損的減碼訊號，不單獨全清","https://thepatternsite.com/DistributionDay.html"],
+ ["Climax top","長漲後 1–3 週急漲 25–50%、7/8 或 8/10 日上漲、最大單日漲幅＋天量＋exhaustion gap；或價格高於 200DMA 70–100%","價量自算","1999-12 Qualcomm 經典案例；2026 年 6 月半導體 parabolic 後見頂，型態相符（事後描述）","單一個股/族群賣在強勢的清空訊號；指數層級罕見完整出現","https://www.investors.com/how-to-invest/investors-corner/why-the-climax-run-is-top-gun-of-a-sell-signal-taser-made-one-in-2004/"],
+ ["估值＋利率脆弱組合","CAPE >38–40（歷史約 96–99 分位）＋10 年殖利率 >5%／實質利率 >2.5%＋盈餘集中（前十大貢獻 >60% 盈餘成長）＝red 脆弱。單看 CAPE 不擇時","multpl/Shiller CAPE、FRED 殖利率、FactSet forward P/E（部分免費）","1999-12 CAPE 44.2；2026-09 CAPE 約 41.0、forward P/E 約 19.1（因盈餘預期高增而不極端），兩者分歧正是爭點","估值可高檔維持多年。決定「跌幅潛在深度與部位上限」，不決定日期","http://pickskill.ai/blog/dot-com-vs-ai-boom-valuations"]
+];
+var thrEl=document.getElementById('thr');
+THR.forEach(function(t){
+  var el=document.createElement('article');
+  el.innerHTML='<h3>'+t[0]+'</h3><dl>'
+   +'<div><dt>可測門檻</dt><dd>'+t[1]+'</dd></div>'
+   +'<div><dt>免費/公開資料源</dt><dd>'+t[2]+'</dd></div>'
+   +'<div><dt>歷史事件</dt><dd>'+t[3]+'</dd></div>'
+   +'<div><dt>假訊號成本與定位</dt><dd>'+t[4]+'</dd></div></dl>'
+   +'<p class="src" style="margin-top:8px">來源：<a href="'+t[5]+'">'+t[5].replace(/^https?:\/\//,'').split('/')[0]+'</a>（index）</p>';
+  thrEl.appendChild(el);
+});
+
+</script>
+</body>
+</html>
