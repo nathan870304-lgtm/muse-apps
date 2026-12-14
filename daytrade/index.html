@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>當沖篩選器｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>當沖篩選器</h1><p>方向、觸發/停損/目標、張數與風報比（漲跌停夾限）</p></header><main>
+<div class="card"><div class="grid">
+<div><label>方向</label><select id="dir"><option value="1">做多</option><option value="-1">做空</option></select></div>
+<div><label>昨收</label><input id="prev" type="number" value="100"></div>
+<div><label>觸發價</label><input id="entry" type="number" value="103"></div>
+<div><label>停損價</label><input id="stop" type="number" value="100.5"></div>
+<div><label>目標價</label><input id="target" type="number" value="108"></div>
+<div><label>資金</label><input id="cap" type="number" value="50000"></div>
+<div><label>單筆風險%</label><input id="risk" type="number" step="0.1" value="1"></div>
+<div><label>量比</label><input id="vol" type="number" step="0.1" value="2"></div>
+</div><button onclick="calc()">計算</button><div class="out" id="out"></div></div>
+<div class="card"><h2>紀律檢查</h2><label><input type="checkbox" style="width:auto"> 族群擴散（同族群至少2檔強）</label>
+<label><input type="checkbox" style="width:auto"> 站上VWAP/均價（做多）或跌破（做空）</label>
+<label><input type="checkbox" style="width:auto"> 非鎖漲跌停、非「宇」字黑名單</label>
+<p>13:00 時間停損檢討，13:20 前平倉。防禦盤勢降低部位或不做。</p></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function calc(){let dir=+$('dir').value,up=v('prev')*1.1,dn=v('prev')*.9,cl=x=>Math.min(up,Math.max(dn,x));
+let e=cl(v('entry')),s=cl(v('stop')),t=cl(v('target')),risk=Math.abs(e-s),reward=Math.abs(t-e),rr=risk?reward/risk:0;
+let lots=risk?Math.floor(v('cap')*v('risk')/100/(risk*1000)):0;
+$('out').textContent=(dir>0?'做多':'做空')+'｜觸發 '+fmt(e)+' 停損 '+fmt(s)+' 目標 '+fmt(t)+'（已夾限漲停 '+fmt(up)+' / 跌停 '+fmt(dn)+'）\n風報比 1:'+rr.toFixed(2)+'｜建議張數 '+lots+' 張（單筆風險上限 '+fmt(v('cap')*v('risk')/100)+' 元）\n'+(rr<1.5?'風報比<1.5：不追/不空，等回測。':v('vol')<1.5?'量比不足：等放量確認。':'條件初步合格，仍須族群與VWAP確認。')}
+calc();</script></body></html>
