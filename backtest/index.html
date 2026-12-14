@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回測引擎｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>回測引擎</h1><p>均線/生命線策略回測：勝率、期望值、回撤 vs 買入持有</p></header><main>
+<div class="card"><label>收盤價序列（逗號或空白分隔；留空用內建範例走勢）</label><textarea id="data" rows="4" placeholder="100,102,101,..."></textarea>
+<div class="grid"><div><label>短均線</label><input id="fast" type="number" value="5"></div>
+<div><label>長均線/生命線</label><input id="slow" type="number" value="20"></div>
+<div><label>來回成本%</label><input id="cost" type="number" step="0.01" value="0.3"></div></div>
+<button onclick="run()">回測</button><canvas id="cv" width="900" height="260"></canvas><div class="out" id="out"></div></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function ma(a,i,n){if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=a[j];return s/n}
+function run(){let txt=$('data').value.trim(),a=txt?txt.split(/[\s,]+/).map(Number).filter(x=>x>0):[];
+if(a.length<30){a=[];let p=100;for(let i=0;i<250;i++){p*=1+0.0012+0.018*Math.sin(i/17)+ (Math.sin(i*12.9898)*43758.5453%1)*0.01;a.push(p)}}
+let f=v('fast'),s=v('slow'),cost=v('cost')/100,pos=0,entry=0,eq=[1],trades=[],peak=1,mdd=0;
+for(let i=1;i<a.length;i++){let mf=ma(a,i,f),ms=ma(a,i,s),ret=pos?a[i]/a[i-1]-1:0;let e=eq[eq.length-1]*(1+ret);
+if(mf&&ms){if(!pos&&mf>ms){pos=1;entry=a[i];e*=1-cost/2}else if(pos&&mf<ms){pos=0;trades.push(a[i]/entry-1-cost);e*=1-cost/2}}
+eq.push(e);peak=Math.max(peak,e);mdd=Math.min(mdd,e/peak-1)}
+let wins=trades.filter(x=>x>0),wr=trades.length?wins.length/trades.length*100:0,exp=trades.length?trades.reduce((x,y)=>x+y,0)/trades.length*100:0;
+$('out').textContent='資料 '+a.length+' 根｜交易 '+trades.length+' 次｜勝率 '+wr.toFixed(1)+'%｜每筆期望值 '+exp.toFixed(2)+'%\n策略總報酬 '+((eq[eq.length-1]-1)*100).toFixed(1)+'%｜最大回撤 '+(mdd*100).toFixed(1)+'%｜買入持有 '+((a[a.length-1]/a[0]-1)*100).toFixed(1)+'%\n注意：參數在同一資料上調出來的結果會過擬合；請換區間/換股票驗證，過去績效不保證未來。';
+let c=$('cv').getContext('2d');c.clearRect(0,0,900,260);let mn=Math.min(...eq),mx=Math.max(...eq);c.beginPath();
+eq.forEach((e,i)=>{let x=i/(eq.length-1)*880+10,y=250-(e-mn)/((mx-mn)||1)*240;i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle='#38bdf8';c.lineWidth=2;c.stroke()}
+run();</script></body></html>
