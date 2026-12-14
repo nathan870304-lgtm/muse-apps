@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>股價預測器｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>股價預測器</h1><p>本機 Monte Carlo 路徑模擬（非保證）</p></header><main>
+<div class="card"><div class="grid"><div><label>現價</label><input id="price" type="number" value="100"></div>
+<div><label>天數</label><input id="days" type="number" value="20"></div>
+<div><label>年化波動%</label><input id="vol" type="number" value="35"></div>
+<div><label>年化漂移%（趨勢假設）</label><input id="drift" type="number" value="5"></div>
+<div><label>路徑數</label><input id="paths" type="number" value="500"></div></div>
+<button onclick="run()">模擬</button><canvas id="cv" width="900" height="260"></canvas><div class="out" id="out"></div></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function gauss(){let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w)}
+function run(){let p0=v('price'),n=Math.max(1,v('days')),sig=v('vol')/100,mu=v('drift')/100,paths=Math.min(2000,Math.max(50,v('paths'))),ends=[],sample=[];
+for(let i=0;i<paths;i++){let p=p0,arr=[p];for(let d=0;d<n;d++){p*=Math.exp((mu-sig*sig/2)/252+sig/Math.sqrt(252)*gauss());arr.push(p)}ends.push(p);if(i<60)sample.push(arr)}
+ends.sort((a,b)=>a-b);let q=x=>ends[Math.floor(x*(ends.length-1))],above=ends.filter(x=>x>p0).length/ends.length*100;
+let bull=ends.filter(x=>x>p0*1.05).length/ends.length*100,bear=ends.filter(x=>x<p0*.95).length/ends.length*100;
+$('out').textContent=n+'天後 中位數 '+fmt(q(.5))+'（'+((q(.5)/p0-1)*100).toFixed(1)+'%）｜p10 '+fmt(q(.1))+'｜p90 '+fmt(q(.9))+'\n高於現價路徑 '+above.toFixed(1)+'%｜大漲(>+5%) '+bull.toFixed(1)+'%｜盤整 '+(100-bull-bear).toFixed(1)+'%｜大跌(<-5%) '+bear.toFixed(1)+'%\n這是假設參數下的統計模擬，不是預測保證；改漂移/波動結果就變。';
+let c=$('cv').getContext('2d');c.clearRect(0,0,900,260);let all=sample.flat(),mn=Math.min(...all),mx=Math.max(...all);
+sample.forEach(a=>{c.beginPath();a.forEach((p,i)=>{let x=i/n*880+10,y=250-(p-mn)/(mx-mn)*240;i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle='rgba(56,189,248,.35)';c.stroke()})}
+run();</script></body></html>
