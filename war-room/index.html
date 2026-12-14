@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投資與職涯作戰室｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>投資與職涯作戰室</h1><p>抄底評分、Tier 風險狀態與回本進度試算</p></header><main>
+<div class="card"><h2>抄底評分（10 項）</h2><div id="checks"></div><button onclick="score()">判定</button><div class="out" id="out"></div></div>
+<div class="card"><h2>回本進度試算</h2><div class="grid"><div><label>目標金額</label><input id="goal" type="number" value="100000"></div>
+<div><label>已實現損益（自行填）</label><input id="done" type="number" value="0"></div>
+<div><label>剩餘月數</label><input id="months" type="number" value="3"></div></div>
+<button onclick="calc()">試算</button><div class="out" id="out2"></div>
+<p class="note">單筆部位與最大虧損上限先寫好；累計虧損達停損門檻就暫停重估。不保證回本。</p></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+const items=['指數站回50日線','指數站回200日線','VIX回落','廣度改善（漲家數>跌家數）','量能回升','領頭股止跌','匯率穩定','信用利差收斂','情緒極度悲觀後回升','無新的系統性利空'];
+$('checks').innerHTML=items.map((x,i)=>'<label><input type=checkbox class=chk style="width:auto"> '+x+'</label>').join('');
+function score(){let n=document.querySelectorAll('.chk:checked').length;
+$('out').textContent=n+'/10 燈亮：'+(n>=5?'可擴大進攻（仍分批、設失效）':n>=3?'可分批試單':'不要抄底，等訊號。')+'\nTier提醒：風險訊號惡化先降槓桿/砍進攻部位30-50%（Tier1），極端時清空進攻桶、留防禦（Tier2）。Tier規則為後見建構、未經樣本外驗證。'}
+function calc(){let left=v('goal')-v('done');$('out2').textContent='尚差 '+fmt(left)+'｜每月需約 '+fmt(left/Math.max(1,v('months')))+'｜進度 '+(v('goal')?Math.max(0,v('done')/v('goal')*100).toFixed(1):0)+'%'}
+score();calc();</script></body></html>
