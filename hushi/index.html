@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>加密胡適資源與台股路線圖查核</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f0; --panel:#ffffff; --panel2:#e6ede9; --ink:#14201b; --muted:#5a6b63;
+  --line:#cfdbd4; --green:#087a57; --green-soft:#dff2e9; --red:#b42318; --red-soft:#fdecea;
+  --amber:#9a6700; --amber-soft:#fff3d6; --blue:#175cd3; --chart-grid:#d7e1db;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1512;--panel:#16211c;--panel2:#1d2b24;--ink:#edf5f0;--muted:#a7bab0;--line:#2c3e35;
+  --green:#3ecf9b;--green-soft:#12382a;--red:#ff8a7a;--red-soft:#3d1d19;--amber:#ffcf6b;--amber-soft:#3a2f12;--blue:#7db3ff;--chart-grid:#2c3e35}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.65;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}
+button,input{min-height:40px;font:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;font-weight:700}
+.pill.warn{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(30px,6vw,52px);line-height:1.18;margin:6px 0 10px;letter-spacing:.01em}
+h2{font-family:"Noto Serif TC",serif;font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.3}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{font-size:17px;color:var(--muted);max-width:46em}
+section{margin-top:34px}
+.sec-head{margin-bottom:14px}
+.sec-head p{color:var(--muted);max-width:48em}
+.verdict{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+.quote{border-left:4px solid var(--green);padding:4px 0 4px 14px;font-size:16px;margin:14px 0}
+.quote small{display:block;color:var(--muted);margin-top:6px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:760px){.g3,.g2{grid-template-columns:1fr}}
+.stat{background:var(--panel2);border-radius:14px;padding:16px}
+.stat .n{font-family:"IBM Plex Mono",monospace;font-size:clamp(24px,5vw,34px);font-weight:700;line-height:1.15}
+.stat .l{font-weight:700;margin-top:2px}
+.stat .s{color:var(--muted);font-size:13.5px;margin-top:4px}
+.down{color:var(--green)} .bad{color:var(--red)} .warn-t{color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card p,.card li{font-size:15px}
+ul{margin:6px 0 0;padding-left:20px} li{margin:5px 0}
+.tag{display:inline-block;font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px;vertical-align:2px;margin-right:6px}
+.tag.free{background:var(--green-soft);color:var(--green)} .tag.paid{background:var(--amber-soft);color:var(--amber)}
+.tag.none{background:var(--red-soft);color:var(--red)} .tag.info{background:var(--panel2);color:var(--muted)}
+/* gauge */
+.gauge{margin:18px 0 6px}
+.gauge-track{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--green) 0%,var(--amber) 55%,var(--red) 100%);opacity:.9}
+.gauge-marker{position:absolute;top:-7px;width:4px;height:30px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.gauge-labels{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px;gap:8px;flex-wrap:wrap}
+.checker{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px;background:var(--panel2);border-radius:14px;padding:16px}
+.checker label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+.checker input{width:170px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:17px}
+#checkOut{font-weight:700;flex:1;min-width:220px}
+/* chart */
+.chart-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 8px 6px}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:6px 10px 10px}
+.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+/* probability bars */
+.prob{margin:14px 0}
+.prob-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.prob-track{position:relative;height:22px;background:var(--panel2);border-radius:8px;margin-top:5px}
+.prob-range{position:absolute;top:0;height:100%;border-radius:8px;background:var(--green);opacity:.85}
+.prob-range.amber{background:var(--amber)} .prob-range.red{background:var(--red)}
+.prob small{color:var(--muted)}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res .meta{color:var(--muted);font-size:13.5px}
+.res h3{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hidden{display:none!important}
+.callout{border-radius:16px;padding:18px;margin-top:14px}
+.callout.red{background:var(--red-soft)} .callout.amber{background:var(--amber-soft)} .callout.green{background:var(--green-soft)}
+ol.check{list-style:none;counter-reset:c;padding:0;margin:0}
+ol.check li{counter-increment:c;display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);margin:0}
+ol.check li:last-child{border-bottom:0}
+ol.check li::before{content:counter(c);flex:0 0 30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-top:2px}
+.src{font-size:13.5px;color:var(--muted)}
+.src li{margin:7px 0;overflow-wrap:anywhere}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px}
+.big-answer{font-size:clamp(19px,3.6vw,24px);font-weight:900;line-height:1.45}
+@media(max-width:520px){.checker input{width:100%}.checker>div{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="topbar">
+    <span class="pill">基準日 2026-12-12 · 指數 as-of 2026-12-11 收盤</span>
+    <span class="pill warn">研究與學習整理，不是投資建議</span>
+  </div>
+
+  <h1>台股真的會照「加密胡適」的熊市路線圖走嗎？</h1>
+  <p class="lede">短答案：<strong>他自己設定的觸發條件還沒發生，「一定會完成目標」也與大樣本型態統計矛盾。</strong>下面把他的全部公開資源、策略主張、績效可驗證性，以及這張路線圖的機率，逐項查核給你看。</p>
+
+  <div class="verdict">
+    <p class="big-answer">結論先行：路線圖尚未「啟動確認」；就算跌破，特定路線在 2028 年 3 月前後完成的機率也遠低於「大概率」。</p>
+    <div class="quote">
+      「只要台灣指數在熊市結構中形成日線 M 頭，一定都會完成菲波那契的目標位……一旦日線實體再次收破在十一月低點下方，我圖內的二張路線圖其中一張就是大概率會完成的了……看看會不會在 2028 年的三月份」
+      <small>— Instagram @whotalk2（顯示名「胡說」）2026-12-12 貼文《#台灣指數的熊市路線圖》，已即時驗證原文；同文招募付費「每晚直播＋復盤」，並標示「本文僅為個人猜測不構成投資建議」。<a href="https://www.instagram.com/p/Dg1aH9skehy/" target="_blank" rel="noopener">原文連結</a> · <a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02zbXi785gqF8xmruP47uYSVdGLWysaNW38zipTNxNfdKGRtSiMNBbYF1ozFvdL2Vul&id=100071289008641" target="_blank" rel="noopener">Facebook 本則</a></small>
+    </div>
+    <div class="grid g3">
+      <div class="stat"><div class="n mono">36,814.39</div><div class="l">12/11 加權指數收盤</div><div class="s">單日跌 2,065.73 點（-5.31%），盤中低 36,743.82，成交約 5,761.73 億元；本週跌 10.13%（自上週五 40,963.46 點下滑）。來源：中央社、新光證券盤後整理。</div></div>
+      <div class="stat"><div class="n mono down">35,442.41</div><div class="l">觸發價：11 月盤中低點（11/23）</div><div class="s">來源：永豐金證券豐雲學堂、華視中央社稿。11/20 收 36,033.29、11/23 收 36,811.89。</div></div>
+      <div class="stat"><div class="n mono">+1,372 點</div><div class="l">還差多少才觸發</div><div class="s">收盤仍高於 11 月低點約 +3.9%；需再跌約 3.7% 收盤跌破 35,442 才觸發。若「實體」指開盤與收盤都在下方，條件更嚴——他未定義。</div></div>
+    </div>
+
+    <div class="gauge" aria-label="指數位置與觸發價距離">
+      <div class="gauge-track"><div class="gauge-marker" style="left:18%"></div></div>
+      <div class="gauge-labels"><span>← 跌破 35,442：路線圖啟動確認</span><span><strong>12/11 收 36,814（黑線）</strong></span><span>10/6 歷史高 49,968.92 →</span></div>
+    </div>
+
+    <div class="checker">
+      <div>
+        <label for="idxInput">自己代入最新收盤價，檢查觸發了沒</label>
+        <input id="idxInput" type="number" inputmode="decimal" value="36814.39" step="0.01">
+      </div>
+      <div id="checkOut" role="status"></div>
+    </div>
+    <p class="src" style="margin-top:10px">提醒：單日收破不等於走完路線圖。假跌破與回測頸線都很常見（見下方確認／失效訊號）。</p>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>這波是怎麼跌下來的</h2>
+      <p>自 10/6 高點至 11/23 低點跌約 29.1%，已屬技術性熊市（跌逾 20%）。12/11 收盤距高點約 -26%。</p>
+    </div>
+    <div class="chart-box">
+      <svg viewBox="0 0 900 360" role="img" aria-label="加權指數 2026 年 10 月至 12 月走勢示意圖，含 35,442 觸發線">
+        <!-- gridlines: y for 50000=30, 45000=110, 40000=190, 35000=270 ; scale 0.016 px/pt, y=830-0.016*v -->
+        <g stroke="var(--chart-grid)" stroke-width="1">
+          <line x1="70" y1="30" x2="880" y2="30"/><line x1="70" y1="110" x2="880" y2="110"/>
+          <line x1="70" y1="190" x2="880" y2="190"/><line x1="70" y1="270" x2="880" y2="270"/>
+        </g>
+        <g fill="var(--muted)" font-size="13" font-family="IBM Plex Mono,monospace">
+          <text x="8" y="35">50,000</text><text x="8" y="115">45,000</text><text x="8" y="195">40,000</text><text x="8" y="275">35,000</text>
+        </g>
+        <!-- trigger line 35442 -> y=263 -->
+        <line x1="70" y1="263" x2="880" y2="263" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/>
+        <text x="716" y="254" fill="var(--red)" font-size="14" font-weight="700">觸發線 35,442（11/23 低）</text>
+        <!-- path points: x by date Oct6=90 ... Dec11=860 ; y=830-0.016v -->
+        <polyline fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+          points="90,30 450,195 498,122 606,253 642,263 654,241 666,188 762,193 786,155 810,175 860,241"/>
+        <g fill="var(--green)">
+          <circle cx="90" cy="30" r="5"/><circle cx="642" cy="263" r="5"/><circle cx="860" cy="241" r="6"/>
+        </g>
+        <g fill="var(--ink)" font-size="13.5" font-weight="700">
+          <text x="78" y="20">10/6 高 49,968.92</text>
+          <text x="470" y="112">11/9–11 急彈 ≈44,257</text>
+          <text x="560" y="300">11/23 低 35,442.41</text>
+          <text x="700" y="140">12/3 盤中 42,212.98*</text>
+          <text x="742" y="228">12/11 收 36,814.39</text>
+        </g>
+        <g fill="var(--muted)" font-size="12.5">
+          <text x="420" y="215">11/6 收 39,701.64</text>
+          <text x="640" y="178">11/24 暴漲收 40,122.35</text>
+          <text x="770" y="320">12/4 收 40,963.46</text>
+        </g>
+      </svg>
+      <div class="legend"><span><i style="background:var(--green)"></i>指數路徑（公開報導節點連線，非逐日 K 線）</span><span><i style="background:var(--red)"></i>他的觸發條件</span></div>
+    </div>
+    <p class="src" style="margin-top:8px">*12 月反彈盤中高 42,212.98 為單一索引來源，未以證交所官方資料即時核對，僅供參考。路徑節點：11/16–20 單週跌 17.5%、11/24 單日漲 3,310 點。來源：中央社、永豐金證券豐雲學堂、太報、聯合新聞網。</p>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h3>M 頭成立了嗎？頸線在哪？</h3>
+        <ul>
+          <li>若指 9–10 月高檔雙高（約 48,000–49,969），頸線約在 43,000–44,000，11 月初跌破後型態早已「確認」；但兩高是否等高、頸線取哪個低點，公開圖未標數字，主觀性高。</li>
+          <li>若指他圖中 (1) 11 月低點、(2) 反彈高（約 42,200）再跌的結構，那是<strong>更低的高點（lower high）</strong>，不是經典等高 M 頭；「頸線」實質就是 11 月低點 35,442。</li>
+          <li>所以他的確認條件＝跌破前低續跌確認，是趨勢延續訊號，而非 M 頭本身的證據。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>為什麼這主張很難被證偽</h3>
+        <ul>
+          <li>圖內兩張路線圖的<strong>精確目標價位與費波那契量測起訖點未以可讀文字公布</strong>（色帶呈現、無數字標籤），無法逐點驗算。</li>
+          <li>「兩張圖其中一張」二選一、延伸倍數可事後挑（1.0／1.272／1.618／2.618…），「完成」可在事後放寬認定。</li>
+          <li>「2028 年 3 月」原文僅「看看會不會」，未給時間週期推導，無可查核依據。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>「一定會完成」？大樣本統計怎麼說</h2>
+      <p>三組獨立統計，結論一致：型態目標是機率區間，不是承諾；費波那契數字本身未證明有預測力。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <div class="stat" style="background:none;padding:0"><div class="n">43–64%</div><div class="l">確認雙重頂達到完整量測目標</div></div>
+        <p style="margin-top:8px">Bulkowski《Encyclopedia of Chart Patterns》大樣本（美股日線、乾淨範例、事後判定，視型態變體）。破損失敗率（跌幅 &lt;5%）20–25%；約 64–65% 會回測頸線；不等確認就進場，約 60% 雙高根本不確認。</p>
+        <p class="src">二手彙整：<a href="https://www.ebc.com/forex/double-top-vs-double-bottom-pattern-in-trading-a-beginners-guide" target="_blank" rel="noopener">EBC</a> · <a href="https://kagels-trading.com/blog/double-top-and-double-bottom/" target="_blank" rel="noopener">Kagel's Trading</a></p>
+      </div>
+      <div class="card">
+        <div class="stat" style="background:none;padding:0"><div class="n">67% <span style="font-size:18px;color:var(--muted)">vs 隨機 71%</span></div><div class="l">費波那契 1.618 延伸命中率</div></div>
+        <p style="margin-top:8px">26,795 個機械定義雙底／雙頂（DAX／FTSE／NQ／Dow，2015–2026）達到 1.618 的比例 67%，<strong>低於</strong>同距離隨機漫步的 71%。</p>
+        <p class="src">業界回測、非同儕審查：<a href="https://www.mql5.com/en/blogs/post/776239" target="_blank" rel="noopener">MQL5 研究</a></p>
+      </div>
+      <div class="card">
+        <div class="stat" style="background:none;padding:0"><div class="n">52.2% <span style="font-size:18px;color:var(--muted)">vs 隨機 54.4%</span></div><div class="l">雙重頂命中目標率</div></div>
+        <p style="margin-top:8px">26,076 個外匯／黃金型態突破測試：雙重頂命中目標 52.2%，隨機進場 54.4%。命中率主要由目標／停損距離的幾何決定。</p>
+        <p class="src">業界回測：<a href="https://www.forexcracked.com/education/chart-patterns-pdf/" target="_blank" rel="noopener">ForexCracked</a></p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>機率式結論（本研究主觀評估，非統計預測）</h3>
+      <div class="prob">
+        <div class="prob-head"><span>未來數週日線收破 35,442</span><span class="mono">40–55%</span></div>
+        <div class="prob-track"><div class="prob-range amber" style="left:40%;width:15%"></div></div>
+        <small>動能偏空，但距低點仍有緩衝，且有政策護盤。</small>
+      </div>
+      <div class="prob">
+        <div class="prob-head"><span>若收破，之後 15 個月內再創顯著新低（跌至某費波那契區間）</span><span class="mono">50–65%</span></div>
+        <div class="prob-track"><div class="prob-range" style="left:50%;width:15%"></div></div>
+        <small>「大概率」若指 &gt;50% 到達某個較近的下檔區間，在已跌破前低的熊市動能下並非不可能。</small>
+      </div>
+      <div class="prob">
+        <div class="prob-head"><span>他圖中特定一張路線在 2028 年 3 月前後「完成」</span><span class="mono">15–30%</span></div>
+        <div class="prob-track"><div class="prob-range red" style="left:15%;width:15%"></div></div>
+        <small>目標未公布、兩圖二選一、時間窗模糊——「一定會完成」應視為行銷語氣，而非機率陳述。</small>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h3><span class="down">支持續跌</span>的證據</h3>
+        <ul>
+          <li>已跌 26%（距高點）、週跌 10.13%</li>
+          <li>三大法人同步賣超、外資連賣</li>
+          <li>融資去槓桿未必結束</li>
+          <li>AI 估值與政策不確定性（12/11 媒體整理）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="bad">反對／緩衝</span>的證據</h3>
+        <ul>
+          <li>11 月融資已大幅去化（6,533 億 → 約 4,338 億）</li>
+          <li>國安基金、限空／維持率調降等政策護盤</li>
+          <li>企業營收與財報仍創高，評價回落至長期均值以下</li>
+          <li>急跌後常見報復性反彈——11/24 +8.99% 即例</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:12px">這些使「一路完成深目標且不假跌破」並非必然。</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>接下來看什麼：確認 vs 失效</h2><p>把路線圖當觀察假設，而不是進場指令。兩邊訊號都先寫下來，事後不改圖。</p></div>
+    <div class="grid g2">
+      <div class="callout green" style="margin-top:0">
+        <h3>確認（續跌成立）</h3>
+        <ul>
+          <li>日線收盤（實體）跌破 35,442 且次日不收回、量能放大</li>
+          <li>櫃買與權值股同步破低</li>
+          <li>外資現貨＋期貨空單續增、融資斷頭再現</li>
+          <li>新台幣貶值、美股費半續弱</li>
+        </ul>
+      </div>
+      <div class="callout red" style="margin-top:0">
+        <h3>失效／假跌破</h3>
+        <ul>
+          <li>跌破後 1–3 日收回 35,442 上方、長下影線＋爆量</li>
+          <li>站回 38,000–40,000 與月線</li>
+          <li>外資轉買、空單回補、融資止跌</li>
+          <li>營收／財報與 AI 訂單證偽悲觀預期、政策護盤加碼</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src" style="margin-top:10px">基本面／資金面同步看：台積電與 AI 供應鏈營收與資本支出指引、Fed 利率路徑、美元／台幣、國安基金動向。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>這個帳號在網路上公開過的全部資源</h2>
+      <p>查得到的逐一列出；查不到的明說查不到，不猜。規模與頻率為 2026-12-12 讀取的索引資料（IG 原文為即時驗證）。</p>
+    </div>
+    <div class="filters" role="group" aria-label="資源篩選">
+      <button type="button" data-f="all" aria-pressed="true">全部</button>
+      <button type="button" data-f="free" aria-pressed="false">有免費內容</button>
+      <button type="button" data-f="paid" aria-pressed="false">導向付費</button>
+      <button type="button" data-f="none" aria-pressed="false">查不到</button>
+    </div>
+    <div class="grid g2" id="resGrid">
+      <article class="card res" data-cat="free paid">
+        <h3>Facebook <span class="tag free">貼文免費</span><span class="tag paid">導向付費</span></h3>
+        <p><strong>加密胡適</strong>，索引顯示約 20K 追蹤；2026-11 至 12 月幾乎每日發文。台股／美股／加密日線與波浪、費波那契目標、Reels 復盤片段、學員見證、防詐與停權公告。</p>
+        <p class="meta">推廣：文末招募私訊 IG／LINE；留言門檻（如集滿留言解鎖影片）、見證截圖、冒名防詐聲明。</p>
+        <p><a href="https://facebook.com/people/%E5%8A%A0%E5%AF%86%E8%83%A1%E9%81%A9/100071289008641/" target="_blank" rel="noopener">粉專連結</a></p>
+      </article>
+      <article class="card res" data-cat="free paid">
+        <h3>Instagram <span class="tag free">免費貼文</span><span class="tag paid">私訊報名付費直播</span></h3>
+        <p><strong>胡說 @whotalk2</strong>（已驗證），索引顯示約 3.3K 追蹤；12/8–12/12 連續多則。與 FB 同步的圖卡／Reels：台股、美股、交易。本則路線圖即以此招募付費每晚直播＋復盤。</p>
+        <p><a href="https://www.instagram.com/p/Dg1aH9skehy/" target="_blank" rel="noopener">路線圖原文</a></p>
+      </article>
+      <article class="card res" data-cat="free paid">
+        <h3>YouTube <span class="tag free">免費（半完整版）</span><span class="tag paid">完整版付費</span></h3>
+        <p><strong>加密胡適 @MC-si3rr</strong>。復盤影片（台股 0050、輝達、BTC／ETH 等）。2026-12-04 其 FB 截圖顯示 6,190 訂閱、550 部影片。</p>
+        <p class="meta">推廣：影片說明放 LINE 社群與 IG 私訊報名；FB 停權時呼籲訂閱 YT 備援。</p>
+        <p><a href="https://www.youtube.com/watch?v=ow47kQ9jMM0" target="_blank" rel="noopener">範例影片</a></p>
+      </article>
+      <article class="card res" data-cat="free paid">
+        <h3>LINE 社群／私訊 <span class="tag free">免費入口</span><span class="tag paid">付費課程</span></h3>
+        <p><strong>加密胡適粉專社群</strong>：課程諮詢、社群通知。人數／頻率無法查核。連結見上方 YouTube 影片說明；FB／YT 導流至 LINE 與 IG 私訊成交。</p>
+      </article>
+      <article class="card res" data-cat="paid">
+        <h3>Facebook 私密社團 <span class="tag paid">付費／邀請制為主</span></h3>
+        <p><strong>加密胡適（私密社團）</strong>：學員／社群貼文、課程宣傳。2026-12-01 貼文截圖顯示曾有 70 位成員的新社團；另有備用帳號因本帳常被封。停權後遷移社群、學員見證。</p>
+        <p><a href="https://www.facebook.com/groups/1702551200991666/permalink/1837850544128397/" target="_blank" rel="noopener">社團貼文連結</a></p>
+      </article>
+      <article class="card res" data-cat="paid">
+        <h3>線下講座 <span class="tag info">報名制</span></h3>
+        <p><strong>CoinW x 胡適老師談牛市</strong>（2024-06-08，台北）：交易所合作講座、品牌介紹、合約贈金推廣，現場開單練習。活動頁稱品牌 2021-11 創立、2.5 年逾 3,000 學員、每日深夜直播實盤——主辦方文案，未稽核；活動頁未明示票價。</p>
+        <p><a href="https://www.accupass.com/event/2406030348355919725800" target="_blank" rel="noopener">Accupass 活動頁</a></p>
+      </article>
+      <article class="card res" data-cat="free paid">
+        <h3>訪談／書籍章節 <span class="tag free">文章免費</span><span class="tag paid">書籍付費</span></h3>
+        <p>獨角傳媒專訪《解密加密貨幣教你提早賺進不只一桶金——加密胡適》（約 2024 年）；收錄於《我創業，我獨角 no.9》第 88 頁章節。內容為創業故事：補教老師背景、與「阿伯／張太醫」合作。<strong>非他個人著作，是訪談合集章節。</strong></p>
+        <p><a href="https://vocus.cc/article/6646b23afd89780001ee2c14" target="_blank" rel="noopener">專訪文章</a> · <a href="https://www.books.com.tw/products/0010999637" target="_blank" rel="noopener">書籍頁面</a></p>
+      </article>
+      <article class="card res" data-cat="free">
+        <h3>媒體報導 <span class="tag free">免費</span><span class="tag info">第三方監督</span></h3>
+        <p>加密城市／區塊客（Gate 轉載）、HTX 轉載：2024-12-17 警示專區事件、課程價格、法律紅線討論。非其推廣。注意：頁面更新日 2026-09／10 為轉載更新，勿誤讀為事件日。</p>
+        <p><a href="https://www.gate.com/zh-tw/news/detail/8243932" target="_blank" rel="noopener">報導一</a> · <a href="https://www.gate.com/zh-tw/news/detail/8246205" target="_blank" rel="noopener">報導二</a></p>
+      </article>
+      <article class="card res" data-cat="free">
+        <h3>交易所比賽 <span class="tag free">免費參賽</span></h3>
+        <p>LBank VIP All-Star Championship（2026-08）：排行榜顯示「加密胡適」ROI 219.72%、獎金 600 美元（第三方彙整站）。其 IG 亦展示排行榜截圖作績效背書——單次比賽帳戶，不能推論長期績效。</p>
+        <p><a href="https://trading-tournaments.com/tournaments/lbank-vip-all-star-championship-2026-08" target="_blank" rel="noopener">排行榜頁面</a></p>
+      </article>
+      <article class="card res" data-cat="none">
+        <h3>Threads／Podcast／部落格・官網／TikTok <span class="tag none">查不到</span></h3>
+        <ul>
+          <li><strong>Threads：</strong>查不到可確認為其本人的帳號（搜尋僅見學員／他人提及）。</li>
+          <li><strong>Podcast：</strong>查不到其主持或固定受訪的 Podcast。</li>
+          <li><strong>部落格／官網：</strong>查不到其本人部落格或課程官網；方格子文章為獨角傳媒訪談，非其自營。</li>
+          <li><strong>TikTok：</strong>查不到可確認連結（搜尋結果的「胡說」TikTok 無法證實與 @whotalk2 同一人，不予列入）。</li>
+        </ul>
+        <p class="meta">查不到不代表不存在。</p>
+      </article>
+    </div>
+
+    <div class="callout amber">
+      <h3>身分查核提醒</h3>
+      <p>他多次聲稱遭冒名詐騙帳號仿冒、FB 粉專自 2026-11-29 起反覆停權／恢復，並設備用帳號與私密社團遷移。查核時務必認明上方連結，勿信私訊帶單帳號——他本人亦聲稱不會主動私訊談投資／帶單。</p>
+      <p class="src">停權公告索引：<a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02MUfiqHWm1ME5EyW6PDpkVdQebgbYuTCqFoVecdYRR2wbAnaTTeHRKyqKCyN9UkkAl&id=100071289008641" target="_blank" rel="noopener">Facebook 貼文</a></p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>課程價格：多來源不一致，不要引用為現行定價</h3>
+      <ul>
+        <li>2024 年報導稱初階 6,200 元／年、中階 9,300 元／年、高階 15,500 元／年（Gate 轉載，索引資料）。</li>
+        <li>2026 年貼文截圖出現「夏季學習報名專案」初／中／高階、10 堂 6,000 元等字樣，另有截圖 OCR 出現年費約 59,300 元等數字。</li>
+        <li>彼此矛盾且無法即時驗證，須以報名當下書面為準。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>他的策略，拆成可學習的知識</h2><p>區分三層：他本人主張、第三方報導、本研究推論。績效主張的結論在最後一張卡。</p></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>他本人主張（公開貼文／影片）</h3>
+        <ul>
+          <li><strong>市場：</strong>台股指數與個股（如 0050、國巨 2327、聯電 2303）、美股（如 NVDA、CRWV、CAVA）、加密（BTC、ETH、LTC 等），以 TradingView 日線／週線／4 小時圖為主。</li>
+          <li><strong>核心方法：</strong>型態（M 頭、通道、波浪 (1)–(5) 艾略特式標記）＋費波那契回撤／延伸目標位；例：以 3.618 延伸視為大頂獲利了結區、0.382 為回撤目標（2026-11-08 貼文）。關鍵價位以水平支撐／壓力帶呈現，但<strong>公開文字通常不給可複製的量測起訖點與目標數字</strong>。</li>
+          <li><strong>進出場／失效：</strong>多為「跌破／收破某低點則路線啟動」「守住支撐結構不變」「等底部確認（3 根以上日 K）再用費波那契推目標」（2026-11-05 影片摘要）；<strong>未公開系統化停損、部位大小、槓桿上限規則</strong>。</li>
+          <li><strong>每日復盤：</strong>每晚直播＋復盤為核心產品，自稱「每日復盤是最大的財富密碼」；免費版為片段／半完整版，完整版付費。</li>
+          <li><strong>課程內容</strong>（學員見證與宣傳截圖，第三方轉述）：K 線、EMA、MACD、RSI、SMC、型態、量能、費波那契、Vegas Channel、凱利公式、布林通道改版等。此為學員描述，非官方課綱查核。（<a href="https://www.threads.com/@bubu_0111/post/DW_oaF7DzXa" target="_blank" rel="noopener">學員心得</a>）</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <h3>第三方報導：背景與 2024 年警示事件</h3>
+          <ul>
+            <li>補教老師，2020 年起自稱穩定獲利，2021-11 與學員「阿伯」創立品牌，開現貨班、網格班、小幣群、一對一家教（獨角傳媒專訪，經區塊客轉述）。</li>
+            <li>2024-12-17，證券期貨三大公會「非金管會核准之證券期貨業者及商品警示專區」公告「洋稽有限公司（加密胡適）」未完成洗錢防制登記／聲明，不得經營虛擬通貨平台業務招攬，建議民眾拒絕其虛擬通貨交易服務並避免匯款至其帳戶；他回應自稱合法繳稅補教業者、非幣商／平台業者，認為遭惡意檢舉。報導亦指出其公司登記未含 H304011 證券投資顧問業。</li>
+            <li><strong>本研究未查得其後續是否完成登記或取得投顧資格</strong>，付費前應自行至金管會／公會警示專區查核現況。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>績效主張：<span class="bad">不可獨立驗證</span></h3>
+          <ul>
+            <li>學員見證：2026-12-04 貼文稱學員兩週賺回學費，附微台指 12/2–12/3 平倉查詢淨利 102,062 元截圖。精選個案，無母體勝率、無對帳單全貌。</li>
+            <li>本人截圖：2026-07-31 LBank BTC 200 倍槓桿空單未實現 +363% 截圖；2026-08 LBank 比賽 ROI 219.72%。均為單一期間／未實現或比賽帳戶，不能推論長期績效，更不能代表學員績效。</li>
+            <li><strong>無</strong>公開完整交易對帳單、第三方稽核、含虧損期間的淨值曲線。公開內容的主要商業目的為賣課／直播招募（幾乎每則分析文末均導向付費私訊）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <h3>想學這個框架，你要自己補上的五件事（本研究推論，非其保證）</h3>
+      <ul>
+        <li>型態定義：兩高點容差、頸線、確認收盤</li>
+        <li>費波那契量測起訖：波段高低點、延伸倍數 1.0／1.272／1.618</li>
+        <li>失效：收盤站回頸線／前高</li>
+        <li>部位：單筆風險 %、槓桿上限——<strong>他公開內容幾乎未著墨，是最大缺口</strong></li>
+        <li>復盤日誌：事前寫下目標與失效，事後不改圖</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>付費前查核清單</h2><p>本案可見的話術：「一定完成目標」「交易市場就是提款機」「每日復盤是財富密碼」、學員兩週賺回學費見證、單筆高槓桿獲利截圖、留言門檻解鎖、粉專停權製造稀缺／遷移、免費片段＋付費完整版漏斗、防詐聲明與冒名混雜使查核更難。</p></div>
+    <div class="card">
+      <ol class="check">
+        <li><div><strong>資格。</strong>至金管會證期局、投信投顧公會「非金管會核准業者警示專區」查公司／個人是否列名；確認營業項目是否含 H304011 證券投資顧問業（一般投資顧問登記不等於特許投顧）；無牌收取對價提供個別標的買賣建議可能涉投信投顧法／期貨交易法。（<a href="https://uptogo.com.tw/%e6%b3%95%e5%be%8b/%e6%8a%95%e9%a1%a7%e5%85%ac%e5%8f%b8%e5%90%88%e6%b3%95%e5%97%8b%ef%bc%9f/" target="_blank" rel="noopener">查核說明</a>）</div></li>
+        <li><div><strong>績效。</strong>要求完整期間對帳單（含虧損、費用、槓桿）、第三方稽核、學員母體統計；拒絕只看截圖與見證。</div></li>
+        <li><div><strong>合約。</strong>書面價格、退費、直播頻率、是否帶單／代操（代操與保證獲利為高風險紅旗）、匯款帳戶是否為公司戶。</div></li>
+        <li><div><strong>身分。</strong>只用本頁列出的官方連結聯繫；主動私訊帶單、要求匯款至個人／交易所帳戶者視為詐騙。</div></li>
+        <li><div><strong>跟單風險。</strong>型態目標是機率區間非承諾；假跌破與回測頸線常見（約六成回測）；槓桿（期貨／合約／200 倍截圖所示）可使「方向對、部位先爆」；先定停損與單筆風險上限，不以目標位反推滿倉。</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>查不到／無法驗證的事</h2></div>
+    <div class="card">
+      <ul>
+        <li>圖內兩張路線圖的精確目標價位與費波那契量測起訖點（圖像無可讀數字標籤，文字未公布）——無法逐點驗算其目標。</li>
+        <li>現行課程／直播確切價格與合約條款（公開截圖數字互相矛盾，未私訊詢價）。</li>
+        <li>其目前是否完成 VASP 洗錢防制登記或具投顧資格（僅查得 2024 年警示報導與其回應）。</li>
+        <li>Threads／Podcast／部落格／官網／TikTok 本人帳號：查不到，不代表不存在。</li>
+        <li>12 月反彈盤中高點 42,212.98 為單一索引來源，未以證交所官方資料即時核對。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <h3>來源</h3>
+    <ul class="src">
+      <li>Instagram 原文（2026-12-12 即時驗證）：<a href="https://www.instagram.com/p/Dg1aH9skehy/" target="_blank" rel="noopener">instagram.com/p/Dg1aH9skehy</a></li>
+      <li>中央社 2026-12-11 收盤：<a href="https://www.cna.com.tw/news/afe/202612110129.aspx" target="_blank" rel="noopener">cna.com.tw/news/afe/202612110129.aspx</a></li>
+      <li>永豐金證券豐雲學堂（11 月低點／10 月高點）：<a href="https://www.sinotrade.com.tw/richclub/hotstock/%E5%8F%B0%E8%82%A1%E9%80%99%E6%B3%A2%E4%BF%AE%E6%AD%A3%E5%88%B0%E5%BA%95%E4%BA%86%E5%97%8E-%E8%9E%8D%E8%B3%87%E9%A4%98%E9%A1%8D%E6%B8%9B%E5%A4%9A%E5%B0%91-%E8%B2%A1%E5%A0%B1%E5%89%B5%E6%96%B0%E9%AB%98-%E6%8C%87%E6%95%B8%E5%8D%BB%E8%B7%8C%E4%B8%89%E6%88%90%E7%9A%84%E8%B3%87%E5%88%B8%E7%B5%90%E6%A7%8B%E5%85%A8%E8%A7%A3%E6%9E%90--%E8%82%A1%E5%B8%82%E8%A9%B1%E9%A1%8C-6b07a78621692a00c7b4a9be" target="_blank" rel="noopener">sinotrade.com.tw</a></li>
+      <li>太報（10/6 高點與 11 月路徑）：<a href="https://www.taisounds.com/news/content/80/298311" target="_blank" rel="noopener">taisounds.com/news/content/80/298311</a></li>
+      <li>Gate／加密城市、區塊客轉載（警示與課程價）：<a href="https://www.gate.com/zh-tw/news/detail/8243932" target="_blank" rel="noopener">gate.com …/8243932</a> · <a href="https://www.gate.com/zh-tw/news/detail/8246205" target="_blank" rel="noopener">gate.com …/8246205</a></li>
+      <li>Accupass 活動頁：<a href="https://www.accupass.com/event/2406030348355919725800" target="_blank" rel="noopener">accupass.com/event/2406030348355919725800</a></li>
+      <li>獨角傳媒專訪與書籍：<a href="https://vocus.cc/article/6646b23afd89780001ee2c14" target="_blank" rel="noopener">vocus.cc</a> · <a href="https://www.books.com.tw/products/0010999637" target="_blank" rel="noopener">books.com.tw</a></li>
+      <li>型態與費波那契統計：<a href="https://www.ebc.com/forex/double-top-vs-double-bottom-pattern-in-trading-a-beginners-guide" target="_blank" rel="noopener">EBC</a> · <a href="https://kagels-trading.com/blog/double-top-and-double-bottom/" target="_blank" rel="noopener">Kagel's Trading</a> · <a href="https://www.mql5.com/en/blogs/post/776239" target="_blank" rel="noopener">MQL5</a> · <a href="https://www.forexcracked.com/education/chart-patterns-pdf/" target="_blank" rel="noopener">ForexCracked</a></li>
+    </ul>
+    <p style="margin-top:14px">本頁為研究與學習整理，不是投資建議。指數水準 as-of 2026-12-11 收盤；之後的走勢請以最新收盤代入上方檢查器，並對照確認／失效訊號自行判斷。</p>
+  </footer>
+</main>
+<script>
+(function(){
+  var TRIGGER = 35442.41;
+  var input = document.getElementById('idxInput');
+  var out = document.getElementById('checkOut');
+  function fmt(n){ return n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function check(){
+    var v = parseFloat(input.value);
+    if(!isFinite(v) || v<=0){ out.textContent = '請輸入有效的指數收盤價。'; return; }
+    var diff = v - TRIGGER;
+    var pct = diff / TRIGGER * 100;
+    if(diff > 0){
+      out.innerHTML = '尚未觸發：收盤 ' + fmt(v) + ' 仍高於 35,442.41 共 <span class="mono">' + fmt(diff) + ' 點（+' + pct.toFixed(2) + '%）</span>，需再跌約 ' + (diff/v*100).toFixed(2) + '% 才收破。';
+    } else if(diff === 0){
+      out.textContent = '剛好收在觸發價 35,442.41，尚未「收破」。';
+    } else {
+      out.innerHTML = '<span class="bad">已收破觸發價</span>：收盤 ' + fmt(v) + ' 低於 35,442.41 共 <span class="mono">' + fmt(-diff) + ' 點（' + pct.toFixed(2) + '%）</span>。下一步看次日是否收回、量能與外資動向——假跌破與回測頸線都很常見。';
+    }
+  }
+  input.addEventListener('input', check);
+  check();
+
+  var buttons = document.querySelectorAll('.filters button');
+  var cards = document.querySelectorAll('#resGrid .res');
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      buttons.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      var f = btn.getAttribute('data-f');
+      cards.forEach(function(c){
+        var cats = (c.getAttribute('data-cat')||'').split(' ');
+        c.classList.toggle('hidden', f !== 'all' && cats.indexOf(f) === -1);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
