@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEX 分析｜Muse Apps 靜態互動版</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+header{padding:20px;background:linear-gradient(135deg,#1e3a5f,#0f766e)}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:960px;margin:auto;padding:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:#94a3b8;margin-top:10px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}button{background:#0ea5e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;margin:12px 8px 0 0;cursor:pointer}
+button.alt{background:#334155}.out{white-space:pre-wrap;background:#020617;border-radius:10px;padding:14px;margin-top:14px;min-height:60px}
+a{color:#38bdf8}.note{color:#fbbf24;font-size:14px}canvas{width:100%;height:260px;background:#020617;border-radius:10px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+ul.apps{list-style:none;padding:0}ul.apps li{background:#1e293b;margin:10px 0;padding:16px;border-radius:12px}ul.apps a{font-size:19px;text-decoration:none}
+</style></head><body>
+<header><a href="../">← Muse Apps</a><h1>GEX 分析</h1><p>Flip / Call Wall / Put Wall 解讀與 2x、選擇權出場價</p></header><main>
+<div class="card"><div class="grid">
+<div><label>標的</label><input id="name" value="AVGO"></div><div><label>現價 Spot</label><input id="spot" type="number" value="350"></div>
+<div><label>Flip</label><input id="flip" type="number" value="324"></div><div><label>Call Wall</label><input id="cw" type="number" value="360"></div>
+<div><label>Put Wall</label><input id="pw" type="number" value="320"></div><div><label>2x ETF 價格</label><input id="etf" type="number" value="20"></div>
+<div><label>選擇權權利金</label><input id="prem" type="number" value="5"></div></div>
+<button onclick="calc()">判讀</button><div class="out" id="out"></div></div>
+<div class="card"><h2>讀法</h2><p>Flip 上方：造市商避險抑制波動、偏區間；下方：放大波動、趨勢風險。Call Wall 壓力、Put Wall 支撐，突破牆面可能加速。OI 每日更新，盤中牆面不因 OI 移動；多來源不一致時以共識為準。</p></div>
+<div class="card note">靜態互動版：在你的瀏覽器本機運算，資料存 localStorage，不連 Muse 伺服器、不自動抓即時行情、不下真實單。行情請自行輸入最新值核對；篩選/觀察用途，非投資建議。</div>
+</main><script>const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0,fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+function save(k,o){localStorage.setItem(k,JSON.stringify(o))}function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function calc(){let spot=v('spot'),flip=v('flip'),cw=v('cw'),pw=v('pw');
+let regime=spot>flip?'Flip 上方（正Gamma傾向，區間）':'Flip 下方（負Gamma傾向，放大波動，不買2x）';
+let zone=spot>=cw?'已到/突破 Call Wall：賣半區，不追':spot>=cw*.97?'接近 Call Wall：等待，不追':spot>flip?'Flip 上方且未近牆：可等觸發':'不買';
+$('out').textContent=$('name').value+' '+regime+'\n距 Flip '+((spot/flip-1)*100).toFixed(1)+'%｜距 Call Wall '+((cw/spot-1)*100).toFixed(1)+'%｜距 Put Wall '+((spot/pw-1)*100).toFixed(1)+'%\n判讀：'+zone+'\n2x ETF：停損(-10%) '+fmt(v('etf')*.9)+'｜賣半(+20%) '+fmt(v('etf')*1.2)+'｜5日時間停損，不長抱（衰減）\n選擇權：停損(-40%) '+fmt(v('prem')*.6)+'｜賣半(+80%) '+fmt(v('prem')*1.8)+'｜到期前5日時間停損，最大損失=權利金×100/口'}
+calc();</script></body></html>
